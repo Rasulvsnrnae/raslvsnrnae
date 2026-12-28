@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>143 Дэлбээтэй Сарнай - I Love You</title>
+<title>143 Дэлбээтэй Сарнай</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: radial-gradient(circle at center, #26050b 0%, #080102 100%);
     color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -17,140 +17,38 @@
     justify-content: center;
     overflow: hidden;
   }
-  .header {
-    position: absolute;
-    top: 18px;
-    text-align: center;
-    z-index: 1000;
-    pointer-events: none;
-    padding: 0 15px;
-  }
-  .header h1 {
-    font-size: 1.45rem;
-    color: #ffb3c1;
-    text-shadow: 0 2px 12px rgba(255, 77, 109, 0.7);
-    letter-spacing: 1px;
-  }
-  .header p {
-    font-size: 0.85rem;
-    color: #ffccd5;
-    opacity: 0.85;
-    margin-top: 4px;
-  }
-  .scene {
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 1100px;
-  }
-  .rose-container {
-    position: relative;
-    width: 600px;
-    height: 600px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform-style: preserve-3d;
-  }
+  .header { position: absolute; top: 18px; text-align: center; z-index: 1000; pointer-events: none; }
+  .header h1 { font-size: 1.4rem; color: #ffb3c1; }
+  .header p { font-size: 0.85rem; color: #ffccd5; margin-top: 4px; }
+  .scene { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; perspective: 1100px; }
+  .rose-container { position: relative; width: 600px; height: 600px; display: flex; align-items: center; justify-content: center; transform-style: preserve-3d; }
   .petal {
-    position: absolute;
-    bottom: 50%;
-    left: 50%;
-    transform-origin: bottom center;
+    position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center;
     border-radius: 50% 50% 42% 42% / 40% 40% 60% 60%;
-    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.9), inset 0 3px 6px rgba(255, 180, 195, 0.55), inset 0 -15px 25px rgba(20, 0, 4, 0.95);
-    border-top: 1.5px solid rgba(255, 179, 193, 0.65);
-    border-left: 1px solid rgba(255, 117, 143, 0.25);
-    border-right: 1px solid rgba(255, 117, 143, 0.25);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding-top: 12px;
-    text-align: center;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.5s ease, filter 0.25s ease, box-shadow 0.25s ease;
-    user-select: none;
+    box-shadow: 0 -8px 20px rgba(0,0,0,0.85), inset 0 3px 6px rgba(255,180,195,0.55);
+    border-top: 1.5px solid rgba(255,179,193,0.65);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: 12px; text-align: center; cursor: pointer; opacity: 0;
+    transition: opacity 0.5s ease; user-select: none;
   }
   .petal.visible { opacity: 1; }
-  .petal:hover {
-    filter: brightness(1.35);
-    box-shadow: 0 0 28px rgba(255, 77, 109, 0.95), inset 0 3px 8px rgba(255, 255, 255, 0.8);
-    z-index: 999 !important;
-  }
-  .petal .phrase {
-    font-weight: 700;
-    color: #fff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, 0.9);
-    line-height: 1.15;
-    padding: 0 8px;
-    max-width: 95%;
-    word-wrap: break-word;
-  }
-  .petal .lang {
-    color: #ffccd5;
-    margin-top: 3px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 1);
-    opacity: 0.9;
-  }
+  .petal:hover { filter: brightness(1.35); z-index: 999 !important; }
+  .petal .phrase { font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000; padding: 0 6px; }
+  .petal .lang { color: #ffccd5; margin-top: 2px; text-shadow: 0 1px 3px #000; }
   .info-card {
-    position: fixed;
-    bottom: 80px;
-    background: rgba(28, 4, 10, 0.94);
-    border: 1.5px solid #ff4d6d;
-    border-radius: 16px;
-    padding: 12px 26px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
-    z-index: 1001;
-    backdrop-filter: blur(8px);
-    min-width: 270px;
+    position: fixed; bottom: 80px; background: rgba(28, 4, 10, 0.94);
+    border: 1.5px solid #ff4d6d; border-radius: 16px; padding: 12px 26px;
+    text-align: center; z-index: 1001; min-width: 270px;
   }
-  .info-card .number {
-    font-size: 0.75rem;
-    color: #ff758f;
-    letter-spacing: 1px;
-    font-weight: 600;
-  }
-  .info-card .big-phrase {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #fff;
-    margin: 4px 0;
-  }
-  .info-card .big-lang {
-    font-size: 0.9rem;
-    color: #ffb3c1;
-  }
-  .controls {
-    position: fixed;
-    bottom: 20px;
-    display: flex;
-    gap: 12px;
-    z-index: 1001;
-  }
+  .info-card .number { font-size: 0.75rem; color: #ff758f; font-weight: 600; }
+  .info-card .big-phrase { font-size: 1.5rem; font-weight: bold; color: #fff; margin: 4px 0; }
+  .info-card .big-lang { font-size: 0.9rem; color: #ffb3c1; }
+  .controls { position: fixed; bottom: 20px; display: flex; gap: 12px; z-index: 1001; }
   button {
-    background: #c9184a;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 25px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(201, 24, 74, 0.45);
-    transition: background 0.2s, transform 0.1s;
+    background: #c9184a; color: white; border: none; padding: 10px 20px;
+    border-radius: 25px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
   }
-  button:hover { background: #ff4d6d; }
-  button:active { transform: scale(0.96); }
-  @media (max-width: 600px) {
-    .rose-container { transform: scale(0.62); }
-    .header h1 { font-size: 1.15rem; }
-    .info-card .big-phrase { font-size: 1.25rem; }
-  }
+  @media (max-width: 600px) { .rose-container { transform: scale(0.62); } }
 </style>
 </head>
 <body>
@@ -160,11 +58,9 @@
   <p>Дэлбээ бүр дээр дарж дэлхийн 143 хэлээр уншина уу</p>
 </div>
 
-<div class="scene" id="scene">
-  <div class="rose-container" id="rose"></div>
-</div>
+<div class="scene"><div class="rose-container" id="rose"></div></div>
 
-<div class="info-card" id="infoCard">
+<div class="info-card">
   <div class="number" id="cardIndex">Дэлбээ #1 / 143</div>
   <div class="big-phrase" id="cardPhrase">Би чамд хайртай</div>
   <div class="big-lang" id="cardLang">Монгол хэлээр</div>
@@ -176,152 +72,153 @@
 </div>
 
 <script>
-  const languages = [
-    { lang: "Монгол", phrase: "Би чамд хайртай" },
-    { lang: "Англи", phrase: "I love you" },
-    { lang: "Солонгос", phrase: "사랑해" },
-    { lang: "Япон", phrase: "愛してる" },
-    { lang: "Хятад", phrase: "我爱你" },
-    { lang: "Франц", phrase: "Je t'aime" },
-    { lang: "Испани", phrase: "Te amo" },
-    { lang: "Итали", phrase: "Ti amo" },
-    { lang: "Герман", phrase: "Ich liebe dich" },
-    { lang: "Орос", phrase: "Я тебя люблю" },
-    { lang: "Португал", phrase: "Eu te amo" },
-    { lang: "Араб", phrase: "أحبك" },
-    { lang: "Хинди", phrase: "मैं तुमसे प्यार करता हूँ" },
-    { lang: "Турк", phrase: "Seni seviyorum" },
-    { lang: "Вьетнам", phrase: "Anh yêu em" },
-    { lang: "Тай", phrase: "ฉันรักคุณ" },
-    { lang: "Индонез", phrase: "Aku cinta kamu" },
-    { lang: "Малай", phrase: "Saya cintakan awak" },
-    { lang: "Филиппин", phrase: "Mahal kita" },
-    { lang: "Грек", phrase: "Σ' αγαπώ" },
-    { lang: "Нидерланд", phrase: "Ik hou van jou" },
-    { lang: "Швед", phrase: "Jag älskar dig" },
-    { lang: "Норвеги", phrase: "Jeg elsker deg" },
-    { lang: "Дани", phrase: "Jeg elsker dig" },
-    { lang: "Финланд", phrase: "Minä rakastan sinua" },
-    { lang: "Польш", phrase: "Kocham cię" },
-    { lang: "Чех", phrase: "Miluji tě" },
-    { lang: "Словак", phrase: "Ľúbim ťa" },
-    { lang: "Унгар", phrase: "Szeretlek" },
-    { lang: "Румын", phrase: "Te iubesc" },
-    { lang: "Болгар", phrase: "Обичам те" },
-    { lang: "Украин", phrase: "Я тебе кохаю" },
-    { lang: "Беларусь", phrase: "Я цябе кахаю" },
-    { lang: "Серби", phrase: "Волим те" },
-    { lang: "Хорват", phrase: "Volim te" },
-    { lang: "Словени", phrase: "Ljubim te" },
-    { lang: "Албани", phrase: "Te dua" },
-    { lang: "Литва", phrase: "Aš tave myliu" },
-    { lang: "Латви", phrase: "Es tevi mīlu" },
-    { lang: "Эстони", phrase: "Ma armastan sind" },
-    { lang: "Исланд", phrase: "Ég elska þig" },
-    { lang: "Ирланд", phrase: "Taim i' ngra leat" },
-    { lang: "Шотланд", phrase: "Tha gaol agam ort" },
-    { lang: "Уэльс", phrase: "'Rwy'n dy garu di" },
-    { lang: "Баск", phrase: "Maite zaitut" },
-    { lang: "Каталан", phrase: "T'estimo" },
-    { lang: "Галиси", phrase: "Quérote" },
-    { lang: "Мальта", phrase: "Inhobbok" },
-    { lang: "Перс", phrase: "دوستت دارم" },
-    { lang: "Еврей", phrase: "אני אוהב אותך" },
-    { lang: "Урду", phrase: "میں تم سے پیار کرتا ہوں" },
-    { lang: "Бенгал", phrase: "আমি তোমায় ভালোবাসি" },
-    { lang: "Пунжаби", phrase: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
-    { lang: "Тамил", phrase: "நான் உன்னை காதலிக்கிறேன்" },
-    { lang: "Тэлүгү", phrase: "నేను నిన్ను ప్రేమిస్తున్నాను" },
-    { lang: "Марати", phrase: "मी तुझ्यावर प्रेम करतो" },
-    { lang: "Гужарати", phrase: "હું તને પ્રેમ કરું છું" },
-    { lang: "Каннада", phrase: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
-    { lang: "Малаялам", phrase: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
-    { lang: "Синхала", phrase: "මම ඔයාට ආදරෙයි" },
-    { lang: "Непал", phrase: "म तिमीलाई माया गर्छु" },
-    { lang: "Бирм", phrase: "မင်းကိုချစ်တယ်" },
-    { lang: "Кхмер", phrase: "បងស្រលាញ់អូន" },
-    { lang: "Лаос", phrase: "ຂ້ອຍຮັກເຈົ້າ" },
-    { lang: "Казах", phrase: "Мен сені жақсы көремін" },
-    { lang: "Узбек", phrase: "Men seni sevaman" },
-    { lang: "Киргиз", phrase: "Мен сени сүйөм" },
-    { lang: "Тажик", phrase: "Ман туро дӯст медорам" },
-    { lang: "Туркмен", phrase: "Men seni söýýärin" },
-    { lang: "Азербайжан", phrase: "Mən səni sevirəm" },
-    { lang: "Гүрж", phrase: "მიყვარხარ" },
-    { lang: "Армен", phrase: "Ես քեզ սիրում եմ" },
-    { lang: "Суахили", phrase: "Nakupenda" },
-    { lang: "Зулу", phrase: "Ngiyakuthanda" },
-    { lang: "Коса", phrase: "Ndiyakuthanda" },
-    { lang: "Африкаанс", phrase: "Ek het jou lief" },
-    { lang: "Амхар", phrase: "እወድሻለሁ" },
-    { lang: "Йоруба", phrase: "Mo nifẹ rẹ" },
-    { lang: "Игбо", phrase: "A hụrụ m gị n'anya" },
-    { lang: "Хауса", phrase: "Ina son ku" },
-    { lang: "Сомали", phrase: "Waan ku jeclahay" },
-    { lang: "Малагаси", phrase: "Tiako ianao" },
-    { lang: "Хавай", phrase: "Aloha wau ia ʻoe" },
-    { lang: "Маори", phrase: "Aroha ahau ki a koe" },
-    { lang: "Самоа", phrase: "Ou te alofa ia te oe" },
-    { lang: "Таити", phrase: "Ua here vau ia oe" },
-    { lang: "Фижи", phrase: "Au domoni iko" },
-    { lang: "Тонга", phrase: "Ofa atu" },
-    { lang: "Латин", phrase: "Te amo" },
-    { lang: "Эсперанто", phrase: "Mi amas vin" },
-    { lang: "Кечуа", phrase: "Kuyayki" },
-    { lang: "Гуарани", phrase: "Rohayhu" },
-    { lang: "Навахо", phrase: "Ayóóʼánííníshʼní" },
-    { lang: "Чероки", phrase: "ᎬᎨᏳᎢ" },
-    { lang: "Инуктитут", phrase: "ᓇᒡᓕᒋᕙᒋᑦ" },
-    { lang: "Гренланд", phrase: "Asavakkit" },
-    { lang: "Люксембург", phrase: "Ech hunn dech gär" },
-    { lang: "Фриз", phrase: "Ik hâld fan dy" },
-    { lang: "Корсик", phrase: "Ti tengu caru" },
-    { lang: "Сардин", phrase: "T'amo" },
-    { lang: "Сицили", phrase: "Ti vogghiu beni" },
-    { lang: "Окситан", phrase: "T'aimi" },
-    { lang: "Бретон", phrase: "Da garout a ran" },
-    { lang: "Македон", phrase: "Те сакам" },
-    { lang: "Босни", phrase: "Volim te" },
-    { lang: "Монтенегро", phrase: "Volim te" },
-    { lang: "Татар", phrase: "Мин сине яратам" },
-    { lang: "Башкир", phrase: "Мин һине яратам" },
-    { lang: "Чуваш", phrase: "Эпĕ сана юрататăп" },
-    { lang: "Якут", phrase: "Мин эйигин таптыыбын" },
-    { lang: "Буриад", phrase: "Би шамда дуратайб" },
-Use code with caution.
-{ lang: "Халимаг", phrase: "Би чамд дуртав" },
-{ lang: "Тува", phrase: "Мен сеңээ ынак мен" },
-{ lang: "Уйгур", phrase: "مەن سىزنى سۆيىمەن" },
-{ lang: "Төвөд", phrase: "ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད" },
-{ lang: "Жонка", phrase: "ང་ཁྱོད་ལུ་དགའ" },
-{ lang: "Пашто", phrase: "زه تا سره مینه لرم" },
-{ lang: "Курд", phrase: "Ez hej te dikim" },
-{ lang: "Синдхи", phrase: "مان توهان سان پيار ڪريان ٿو" },
-{ lang: "Одиа", phrase: "ମୁଁ ତୁମକୁ ଭଲପାଏ" },
-{ lang: "Ассам", phrase: "মই তোমাক ভাল পাওঁ" },
-{ lang: "Майтили", phrase: "हम अहाँ सँ प्रेम करैत छी" },
-{ lang: "Санскрит", phrase: "त्वयि स्निह्यामि" },
-{ lang: "Себуано", phrase: "Gihigugma tika" },
-{ lang: "Илокано", phrase: "Ay-ayaten ka" },
-{ lang: "Хилигайнон", phrase: "Palangga ta ikaw" },
-{ lang: "Жава", phrase: "Aku tresna sampeyan" },
-{ lang: "Сунда", phrase: "Abdi bogoh ka anjeun" },
-{ lang: "Бали", phrase: "Tiang tresna teken ragane" },
-{ lang: "Тетум", phrase: "Ha'u hadomi o" },
-{ lang: "Чоктав", phrase: "Chi hollo li" },
-{ lang: "Шона", phrase: "Ndinokuda" },
-{ lang: "Чичева", phrase: "Ndimakukonda" },
-{ lang: "Киньяруанда", phrase: "Ndagukunda" },
-{ lang: "Кирунди", phrase: "Ndagukunda" },
-{ lang: "Луганда", phrase: "Nkwagala" },
-{ lang: "Тигринья", phrase: "የፍቅረኪ እየ" },
-{ lang: "Оромо", phrase: "Sin jaalladha" },
-{ lang: "Волоф", phrase: "Bëgg naa la" },
-{ lang: "Фула", phrase: "Miɗo yiɗma" },
-{ lang: "Акан", phrase: "Me dɔ wo" },
-{ lang: "Эве", phrase: "Melɔ̃ wò" },
-{ lang: "Лингала", phrase: "Nalingi yo" }
+const languages = [
+  { lang: "Монгол", phrase: "Би чамд хайртай" },
+  { lang: "Англи", phrase: "I love you" },
+  { lang: "Солонгос", phrase: "사랑해" },
+  { lang: "Япон", phrase: "愛してる" },
+  { lang: "Хятад", phrase: "我爱你" },
+  { lang: "Франц", phrase: "Je t'aime" },
+  { lang: "Испани", phrase: "Te amo" },
+  { lang: "Итали", phrase: "Ti amo" },
+  { lang: "Герман", phrase: "Ich liebe dich" },
+  { lang: "Орос", phrase: "Я тебя люблю" },
+  { lang: "Португал", phrase: "Eu te amo" },
+  { lang: "Араб", phrase: "أحبك" },
+  { lang: "Хинди", phrase: "मैं तुमसे प्यार करता हूँ" },
+  { lang: "Турк", phrase: "Seni seviyorum" },
+  { lang: "Вьетнам", phrase: "Anh yêu em" },
+  { lang: "Тай", phrase: "ฉันรักคุณ" },
+  { lang: "Индонез", phrase: "Aku cinta kamu" },
+  { lang: "Малай", phrase: "Saya cintakan awak" },
+  { lang: "Филиппин", phrase: "Mahal kita" },
+  { lang: "Грек", phrase: "Σ' αγαπώ" },
+  { lang: "Нидерланд", phrase: "Ik hou van jou" },
+  { lang: "Швед", phrase: "Jag älskar dig" },
+  { lang: "Норвеги", phrase: "Jeg elsker deg" },
+  { lang: "Дани", phrase: "Jeg elsker dig" },
+  { lang: "Финланд", phrase: "Minä rakastan sinua" },
+  { lang: "Польш", phrase: "Kocham cię" },
+  { lang: "Чех", phrase: "Miluji tě" },
+  { lang: "Словак", phrase: "Ľúbim ťa" },
+  { lang: "Унгар", phrase: "Szeretlek" },
+  { lang: "Румын", phrase: "Te iubesc" },
+  { lang: "Болгар", phrase: "Обичам те" },
+  { lang: "Украин", phrase: "Я тебе кохаю" },
+  { lang: "Беларусь", phrase: "Я цябе кахаю" },
+  { lang: "Серби", phrase: "Волим те" },
+  { lang: "Хорват", phrase: "Volim te" },
+  { lang: "Словени", phrase: "Ljubim te" },
+  { lang: "Албани", phrase: "Te dua" },
+  { lang: "Литва", phrase: "Aš tave myliu" },
+  { lang: "Латви", phrase: "Es tevi mīlu" },
+  { lang: "Эстони", phrase: "Ma armastan sind" },
+  { lang: "Исланд", phrase: "Ég elska þig" },
+  { lang: "Ирланд", phrase: "Taim i' ngra leat" },
+  { lang: "Шотланд", phrase: "Tha gaol agam ort" },
+  { lang: "Уэльс", phrase: "'Rwy'n dy garu di" },
+  { lang: "Баск", phrase: "Maite zaitut" },
+  { lang: "Каталан", phrase: "T'estimo" },
+  { lang: "Галиси", phrase: "Quérote" },
+  { lang: "Мальта", phrase: "Inhobbok" },
+  { lang: "Перс", phrase: "دوستت دارم" },
+  { lang: "Еврей", phrase: "אני אוהב אותך" },
+  { lang: "Урду", phrase: "میں تم سے پیار کرتا ہوں" },
+  { lang: "Бенгал", phrase: "আমি তোমায় ভালোবাসি" },
+  { lang: "Пунжаби", phrase: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
+  { lang: "Тамил", phrase: "நான் உன்னை காதலிக்கிறேன்" },
+  { lang: "Тэлүгү", phrase: "నేను నిన్ను ప్రేమిస్తున్నాను" },
+  { lang: "Марати", phrase: "मी तुझ्यावर प्रेम करतो" },
+  { lang: "Гужарати", phrase: "હું તને પ્રેમ કરું છું" },
+  { lang: "Каннада", phrase: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
+  { lang: "Малаялам", phrase: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
+  { lang: "Синхала", phrase: "මම ඔයාට ආදරෙයි" },
+  { lang: "Непал", phrase: "म तिमीलाई माया गर्छु" },
+  { lang: "Бирм", phrase: "မင်းကိုချစ်တယ်" },
+  { lang: "Кхмер", phrase: "បងស្រលាញ់អូន" },
+  { lang: "Лаос", phrase: "ຂ້ອຍຮັກເຈົ້າ" },
+  { lang: "Казах", phrase: "Мен сені жақсы көремін" },
+  { lang: "Узбек", phrase: "Men seni sevaman" },
+  { lang: "Киргиз", phrase: "Мен сени сүйөм" },
+  { lang: "Тажик", phrase: "Ман туро дӯст медорам" },
+  { lang: "Туркмен", phrase: "Men seni söýýärin" },
+  { lang: "Азербайжан", phrase: "Mən səni sevirəm" },
+  { lang: "Гүрж", phrase: "მიყვარხარ" },
+  { lang: "Армен", phrase: "Ես քեզ սիրում եմ" },
+  { lang: "Суахили", phrase: "Nakupenda" },
+  { lang: "Зулу", phrase: "Ngiyakuthanda" },
+  { lang: "Коса", phrase: "Ndiyakuthanda" },
+  { lang: "Африкаанс", phrase: "Ek het jou lief" },
+  { lang: "Амхар", phrase: "እወድሻለሁ" },
+  { lang: "Йоруба", phrase: "Mo nifẹ rẹ" },
+  { lang: "Игбо", phrase: "A hụrụ m gị n'anya" },
+  { lang: "Хауса", phrase: "Ina son ku" },
+  { lang: "Сомали", phrase: "Waan ku jeclahay" },
+  { lang: "Малагаси", phrase: "Tiako ianao" },
+  { lang: "Хавай", phrase: "Aloha wau ia oe" },
+  { lang: "Маори", phrase: "Aroha ahau ki a koe" },
+  { lang: "Самоа", phrase: "Ou te alofa ia te oe" },
+  { lang: "Таити", phrase: "Ua here vau ia oe" },
+  { lang: "Фижи", phrase: "Au domoni iko" },
+  { lang: "Тонга", phrase: "Ofa atu" },
+  { lang: "Латин", phrase: "Te amo" },
+  { lang: "Эсперанто", phrase: "Mi amas vin" },
+  { lang: "Кечуа", phrase: "Kuyayki" },
+  { lang: "Гуарани", phrase: "Rohayhu" },
+  { lang: "Навахо", phrase: "Ayoo aninish ni" },
+  { lang: "Чероки", phrase: "ᎬᎨᏳᎢ" },
+  { lang: "Инуктитут", phrase: "ᓇᒡᓕᒋᕙᒋᑦ" },
+  { lang: "Гренланд", phrase: "Asavakkit" },
+  { lang: "Люксембург", phrase: "Ech hunn dech gär" },
+  { lang: "Фриз", phrase: "Ik hâld fan dy" },
+  { lang: "Корсик", phrase: "Ti tengu caru" },
+  { lang: "Сардин", phrase: "T'amo" },
+  { lang: "Сицили", phrase: "Ti vogghiu beni" },
+  { lang: "Окситан", phrase: "T'aimi" },
+  { lang: "Бретон", phrase: "Da garout a ran" },
+  { lang: "Македон", phrase: "Те сакам" },
+  { lang: "Босни", phrase: "Volim te" },
+  { lang: "Монтенегро", phrase: "Volim te" },
+  { lang: "Татар", phrase: "Мин сине яратам" },
+  { lang: "Башкир", phrase: "Мин һине яратам" },
+  { lang: "Чуваш", phrase: "Эпĕ сана юрататăп" },
+  { lang: "Якут", phrase: "Мин эйигин таптыыбын" },
+  { lang: "Буриад", phrase: "Би шамда дуратайб" },
+  { lang: "Халимаг", phrase: "Би чамд дуртав" },
+  { lang: "Тува", phrase: "Мен сеңээ ынак мен" },
+  { lang: "Уйгур", phrase: "مەن سىزنى سۆيىمەن" },
+  { lang: "Төвөд", phrase: "ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད" },
+  { lang: "Жонка", phrase: "ང་ཁྱོད་ལུ་དགའ" },
+  { lang: "Пашто", phrase: "زه تا سره مینه لرم" },
+  { lang: "Курд", phrase: "Ez hej te dikim" },
+  { lang: "Синдхи", phrase: "مان توهان سان پيار ڪريان ٿو" },
+  { lang: "Одиа", phrase: "ମୁଁ ତୁମକୁ ଭଲପାଏ" },
+  { lang: "Ассам", phrase: "মই তোমাক ভাল পাওঁ" },
+  { lang: "Майтили", phrase: "हम अहाँ सँ प्रेम करैत छी" },
+  { lang: "Санскрит", phrase: "त्वयि स्निह्यामि" },
+  { lang: "Себуано", phrase: "Gihigugma tika" },
+  { lang: "Илокано", phrase: "Ay-ayaten ka" },
+  { lang: "Хилигайнон", phrase: "Palangga ta ikaw" },
+  { lang: "Жава", phrase: "Aku tresna sampeyan" },
+  { lang: "Сунда", phrase: "Abdi bogoh ka anjeun" },
+  { lang: "Бали", phrase: "Tiang tresna teken ragane" },
+  { lang: "Тетум", phrase: "Ha'u hadomi o" },
+  { lang: "Чоктав", phrase: "Chi hollo li" },
+  { lang: "Шона", phrase: "Ndinokuda" },
+  { lang: "Чичева", phrase: "Ndimakukonda" },
+  { lang: "Киньяруанда", phrase: "Ndagukunda" },
+  { lang: "Кирунди", phrase: "Ndagukunda" },
+  { lang: "Луганда", phrase: "Nkwagala" },
+  { lang: "Тигринья", phrase: "የፍቅረኪ እየ" },
+  { lang: "Оромо", phrase: "Sin jaalladha" },
+  { lang: "Волоф", phrase: "Bëgg naa la" },
+  { lang: "Фула", phrase: "Mido yidma" },
+  { lang: "Акан", phrase: "Me do wo" },
+  { lang: "Эве", phrase: "Melo wo" },
+  { lang: "Лингала", phrase: "Nalingi yo" }
 ];
+
+Use code with caution.
 const rose = document.getElementById('rose');
 const cardIndex = document.getElementById('cardIndex');
 const cardPhrase = document.getElementById('cardPhrase');
@@ -404,5 +301,4 @@ document.getElementById('spinBtn').textContent = isSpinning ? 'Эргэлтий�
 }
 createRose();
 bloomRose();
-animate()
- 
+animate();
