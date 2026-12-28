@@ -1,14 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="mn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>143 - Би чамд хайртай</title>
+    <title>143 - 3D Сарнай</title>
     <style>
         body {
             margin: 0;
             overflow: hidden;
-            background: radial-gradient(circle at center, #1a050d 0%, #000000 100%);
+            background: radial-gradient(circle at center, #1f040b 0%, #050002 100%);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -17,20 +18,25 @@
         }
         canvas {
             display: block;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
         }
         #hint {
             position: absolute;
             bottom: 20px;
-            color: rgba(255, 182, 193, 0.5);
+            color: rgba(255, 182, 193, 0.55);
             font-size: 13px;
             letter-spacing: 1px;
             pointer-events: none;
+            text-align: center;
         }
     </style>
 </head>
 <body>
     <canvas id="roseCanvas"></canvas>
-    <div id="hint">Хулганаар эргүүлж эсвэл томруулж харна уу • 143</div>
+    <div id="hint">Чирж эргүүлэх • Томруулж харах • 143</div>
 
     <script>
         const canvas = document.getElementById('roseCanvas');
@@ -56,94 +62,125 @@
             "Обичам те", "T'estimo", "Ndimakukonda", "Ljubim te", "Mi amas vin",
             "Ma armastan sind", "Aloha wau iā ʻoe", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
             "Kuv hlub koj", "Ég elska þig", "Taim i' ngra leat", "Мен сени сүйөм",
-            "Мен сені жақсы көремін", "ខ្ញុំស្រលាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ", "Te amo",
+            "Мен сені жақсы көремін", "ខ្ញុំស្រលាញ់អ្នក", "ຂ້ອຍຮັກເຈົ້າ",
             "Es tevi mīlu", "Aš tave myliu", "Ech hun dech gär", "Те сакам",
             "Tiako ianao", "Saya sayang awak", "Inħobbok", "Ke a go rata",
             "मी तुझ्यावर प्रेम करतो", "Aroha ahau ki a koe", "म तिमीलाई माया गर्छु",
-            "دوستت دارم", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "Би чамд хайртай",
-            "Я тебе кохаю", "میں تم سے پیار کرتا ہوں", "Men seni sevaman",
-            "Rwy'n dy garu di", "Ngiyakuthanda", "Mo ni fe re"
+            "دوستت دارم", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "Я тебе кохаю",
+            "میں تم سے پیار کرتا ہوں", "Men seni sevaman", "Rwy'n dy garu di",
+            "Ngiyakuthanda", "Mo ni fe re"
         ];
 
         const particles = [];
-        const petalLayers = 18;
-        const pointsPerLayer = 45;
+        const R = 195; // Сарнайн нийт хэмжээ
 
-        // Сарнайн дэлбээнүүдийг математик томьёогоор үүсгэх
-        for (let i = 0; i < petalLayers; i++) {
-            const v = i / petalLayers;
-            const layerRadius = Math.pow(v, 0.75) * 180 + 15;
-            const layerHeight = -Math.cos(v * Math.PI * 0.85) * 140 + (v * 60);
-            
-            for (let j = 0; j < pointsPerLayer; j++) {
-                const u = (j / pointsPerLayer) * Math.PI * 2 + (i * 0.55);
-                const petalWave = Math.sin(u * 3 + i) * 18 * v;
-                const r = layerRadius + petalWave;
+        // 1. Жинхэнэ 3D параметрийн сарнайн дэлбээнүүд
+        const thetaSteps = 165;
+        const xSteps = 7;
+        const maxTheta = 10.5 * Math.PI * 2;
 
-                const x = Math.cos(u) * r;
-                const z = Math.sin(u) * r;
-                const y = layerHeight - Math.abs(Math.sin(u * 2.5)) * 22 * v;
+        for (let i = 0; i <= thetaSteps; i++) {
+            const t = (i / thetaSteps) * maxTheta;
+            const phi = (Math.PI / 2) * Math.exp(-t / (8 * Math.PI));
+            const modT = (3.6 * t) % (2 * Math.PI);
+            const X = 1 - 0.5 * Math.pow((1.25 * Math.pow(1 - modT / Math.PI, 2)) - 0.25, 2);
 
-                const phrase = phrases[(i * pointsPerLayer + j) % phrases.length];
+            for (let j = 1; j <= xSteps; j++) {
+                const x = j / xSteps;
+                const y = 1.95653 * (x * x) * Math.pow(1.27689 * x - 1, 2) * Math.sin(phi);
+                const r = X * (x * Math.sin(phi) + y * Math.cos(phi));
+
+                const px = R * r * Math.sin(t);
+                const pz = R * r * Math.cos(t);
+                const py = -R * X * (x * Math.cos(phi) - y * Math.sin(phi)) + 30;
+
+                const phrase = phrases[(i * xSteps + j) % phrases.length];
                 const isMongolian = phrase === "Би чамд хайртай";
 
+                // Дэлбээний гүнээс ирмэг рүү гэрэлтэх өнгөний уусалт
+                const lightness = 26 + (x * 34) + ((1 - i / thetaSteps) * 10);
+                const hue = 342 + x * 12;
+
                 particles.push({
-                    x, y, z,
+                    x: px, y: py, z: pz,
                     text: phrase,
-                    isHighlight: isMongolian,
-                    color: isMongolian ? '#ffffff' : `hsl(${340 + v * 20}, ${85 + v * 15}%, ${45 + (1 - v) * 25}%)`,
-                    type: 'petal'
+                    isHighlight: isMongolian && x > 0.7,
+                    color: (isMongolian && x > 0.7) ? '#ffe6eb' : `hsl(${hue}, 92%, ${lightness}%)`,
+                    type: 'petal',
+                    edgeFactor: x
                 });
             }
         }
 
-        // Иш (Stem) үүсгэх
+        // 2. Цоморлиг (Дэлбээний доорх ногоон навчис)
+        for (let s = 0; s < 5; s++) {
+            const baseAngle = (s / 5) * Math.PI * 2;
+            for (let k = 1; k <= 8; k++) {
+                const frac = k / 8;
+                const dist = 20 + frac * 85;
+                const dropY = 35 + Math.sin(frac * Math.PI * 0.7) * 28;
+                const spread = (1 - frac) * 14;
+                for (let side = -1; side <= 1; side++) {
+                    const a = baseAngle + side * (spread * 0.015);
+                    particles.push({
+                        x: Math.cos(a) * dist,
+                        y: dropY,
+                        z: Math.sin(a) * dist,
+                        text: phrases[(s * 8 + k) % phrases.length],
+                        color: `hsl(130, 68%, ${32 + frac * 15}%)`,
+                        type: 'calyx'
+                    });
+                }
+            }
+        }
+
+        // 3. Мурийсан иш (Stem)
         for (let i = 0; i < 65; i++) {
             const t = i / 65;
-            const y = 70 + t * 260;
-            const x = Math.sin(t * 3) * 18;
-            const z = Math.cos(t * 2) * 10;
+            const y = 38 + t * 250;
+            const x = Math.sin(t * 2.8) * 16;
+            const z = Math.cos(t * 2.2) * 10;
             particles.push({
                 x, y, z,
                 text: phrases[i % phrases.length],
-                color: `hsl(135, 65%, ${30 + t * 15}%)`,
+                color: `hsl(128, 65%, ${28 + t * 14}%)`,
                 type: 'stem'
             });
         }
 
-        // Навчнууд (Leaves) үүсгэх
+        // 4. Ишний хоёр талын навч
         const leaves = [
-            { startY: 160, dir: 1, angleZ: 0.4 },
-            { startY: 220, dir: -1, angleZ: -0.45 }
+            { startY: 135, dir: 1, tilt: -0.35 },
+            { startY: 195, dir: -1, tilt: -0.4 }
         ];
 
         leaves.forEach((leaf, lIdx) => {
+            const stemOffsetX = Math.sin(((leaf.startY - 38) / 250) * 2.8) * 16;
             for (let i = 1; i <= 14; i++) {
                 const t = i / 14;
-                const leafWidth = Math.sin(t * Math.PI) * 35;
+                const leafWidth = Math.sin(t * Math.PI) * 34;
                 for (let w = -1; w <= 1; w += 0.5) {
-                    const lx = leaf.dir * (t * 110);
-                    const ly = leaf.startY - (t * 40) + (w * leafWidth * 0.4);
+                    const lx = stemOffsetX + leaf.dir * (t * 105);
+                    const ly = leaf.startY + (t * leaf.tilt * 70) + Math.pow(t, 2) * 25;
                     const lz = w * leafWidth;
                     particles.push({
                         x: lx, y: ly, z: lz,
-                        text: phrases[(i + lIdx * 10) % phrases.length],
-                        color: `hsl(130, 70%, ${35 + (1 - Math.abs(w)) * 15}%)`,
+                        text: phrases[(i * 3 + lIdx * 11) % phrases.length],
+                        color: `hsl(132, 72%, ${30 + (1 - Math.abs(w)) * 18}%)`,
                         type: 'leaf'
                     });
                 }
             }
         });
 
-        let angleY = 0;
-        let angleX = 0.25;
+        let angleY = 0.4;
+        let angleX = 0.48; // Дээрээс нь дэлбээний хуйлралыг тод харуулах өнцөг
         let zoom = 1.0;
         let isDragging = false;
         let lastMouseX = 0;
         let lastMouseY = 0;
         let bloom = 0;
 
-        // Хулгана болон дэлгэц дээр чирж эргүүлэх удирдлага
         canvas.addEventListener('mousedown', e => {
             isDragging = true;
             lastMouseX = e.clientX;
@@ -154,7 +191,7 @@
             if (!isDragging) return;
             angleY += (e.clientX - lastMouseX) * 0.008;
             angleX += (e.clientY - lastMouseY) * 0.008;
-            angleX = Math.max(-0.8, Math.min(1.2, angleX));
+            angleX = Math.max(-0.7, Math.min(1.3, angleX));
             lastMouseX = e.clientX;
             lastMouseY = e.clientY;
         });
@@ -169,20 +206,20 @@
             if (!isDragging) return;
             angleY += (e.touches[0].clientX - lastMouseX) * 0.008;
             angleX += (e.touches[0].clientY - lastMouseY) * 0.008;
+            angleX = Math.max(-0.7, Math.min(1.3, angleX));
             lastMouseX = e.touches[0].clientX;
             lastMouseY = e.touches[0].clientY;
         });
 
         canvas.addEventListener('wheel', e => {
             zoom -= e.deltaY * 0.001;
-            zoom = Math.max(0.5, Math.min(2.2, zoom));
+            zoom = Math.max(0.5, Math.min(2.4, zoom));
         });
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
 
-            // Сарнай дэлгэрэх анимейшн
-            if (bloom < 1) bloom += 0.008;
+            if (bloom < 1) bloom += 0.007;
             const easeBloom = 1 - Math.pow(1 - bloom, 3);
 
             if (!isDragging) {
@@ -195,21 +232,19 @@
             const sinX = Math.sin(angleX);
 
             const projected = particles.map(p => {
-                // Дэлгэрэх хөдөлгөөн
-                const currentX = p.x * (p.type === 'petal' ? easeBloom : 1);
-                const currentZ = p.z * (p.type === 'petal' ? easeBloom : 1);
-                const currentY = p.y - 40;
+                const spread = p.type === 'petal' ? (0.35 + 0.65 * easeBloom) : 1;
+                const currentX = p.x * spread;
+                const currentZ = p.z * spread;
+                const currentY = p.y - 35;
 
-                // Y тэнхлэгээр эргүүлэх
                 const x1 = currentX * cosY - currentZ * sinY;
                 const z1 = currentZ * cosY + currentX * sinY;
 
-                // X тэнхлэгээр эргүүлэх
                 const y2 = currentY * cosX - z1 * sinX;
                 const z2 = z1 * cosX + currentY * sinX;
 
-                const fov = 650;
-                const scale = (fov / (fov + z2 + 300)) * zoom;
+                const fov = 700;
+                const scale = (fov / (fov + z2 + 340)) * zoom;
 
                 return {
                     screenX: width / 2 + x1 * scale,
@@ -218,31 +253,23 @@
                     scale: scale,
                     text: p.text,
                     color: p.color,
-                    isHighlight: p.isHighlight
-                };
-            });
-
-            // Алслалтаар эрэмбэлэх (Z-sorting)
-            projected.sort((a, b) => b.z - a.z);
-
-            projected.forEach(p => {
-                if (p.scale <= 0) return;
-                const alpha = Math.max(0.15, Math.min(1, (450 - p.z) / 550));
-                ctx.globalAlpha = alpha;
-                ctx.fillStyle = p.color;
-                
-                const fontSize = Math.max(7, Math.round((p.isHighlight ? 12 : 10) * p.scale));
-                ctx.font = `${p.isHighlight ? 'bold ' : ''}${fontSize}px sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.fillText(p.text, p.screenX, p.screenY);
-            });
-
-            ctx.globalAlpha = 1;
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-    </script>
-</body>
-</html>
-
+Use code with caution.
+isHighlight: p.isHighlight
+};
+});
+projected.sort((a, b) => b.z - a.z);
+projected.forEach(p => {
+if (p.scale <= 0) return;
+const alpha = Math.max(0.18, Math.min(1, (480 - p.z) / 520));
+ctx.globalAlpha = alpha;
+ctx.fillStyle = p.color;
+const baseSize = p.isHighlight ? 11.5 : 9.5;
+const fontSize = Math.max(6, Math.round(baseSize * p.scale));
+ctx.font = ${p.isHighlight ? 'bold ' : ''}${fontSize}px sans-serif;
+ctx.textAlign = 'center';
+ctx.fillText(p.text, p.screenX, p.screenY);
+});
+ctx.globalAlpha = 1;
+requestAnimationFrame(animate);
+}
+animate();
