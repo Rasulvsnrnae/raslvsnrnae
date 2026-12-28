@@ -46,7 +46,6 @@
       margin-top: 4px;
     }
 
-    /* Сарнайн 3D талбар */
     .scene {
       width: 100vw;
       height: 100vh;
@@ -66,15 +65,12 @@
       transform-style: preserve-3d;
     }
 
-    /* Дэлбээ тус бүр тод ялгарч харагдах загвар */
     .petal {
       position: absolute;
       bottom: 50%;
       left: 50%;
       transform-origin: bottom center;
-      /* Дээд тал нь өргөн дугуй, доод уг руугаа нарийссан жинхэнэ дэлбээний хэлбэр */
       border-radius: 50% 50% 42% 42% / 40% 40% 60% 60%;
-      /* Дэлбээ хоорондын гүн сүүдэр ба ирмэгийн гэрэл */
       box-shadow: 
         0 -8px 20px rgba(0, 0, 0, 0.85),
         0 4px 12px rgba(0, 0, 0, 0.9),
@@ -122,7 +118,6 @@
       opacity: 0.9;
     }
 
-    /* Дэлбээн дээр дарахад гарч ирэх томруулсан цонх */
     .info-card {
       position: fixed;
       bottom: 80px;
@@ -156,7 +151,6 @@
       color: #ffb3c1;
     }
 
-    /* Удирдлагын товчлуурууд */
     .controls {
       position: fixed;
       bottom: 20px;
@@ -222,7 +216,6 @@
   </div>
 
   <script>
-    // Дэлхийн 143 өөр хэл (Монгол хэл зөвхөн #1 дэлбээн дээр 1 удаа орсон)
     const languages = [
       { lang: "Монгол", phrase: "Би чамд хайртай" },
       { lang: "Англи", phrase: "I love you" },
@@ -312,15 +305,15 @@
       { lang: "Таити", phrase: "Ua here vau ia oe" },
       { lang: "Фижи", phrase: "Au domoni iko" },
       { lang: "Тонга", phrase: "Ofa atu" },
+      { lang: "Латин", phrase: "Te amo" },
+      { lang: "Эсперанто", phrase: "Mi amas vin" },
+      { lang: "Кечуа", phrase: "Kuyayki" },
+      { lang: "Гуарани", phrase: "Rohayhu" },
+      { lang: "Навахо", phrase: "Ayóóʼánííníshʼní" },
+      { lang: "Чероки", phrase: "ᎬᎨᏳᎢ" },
+      { lang: "Инуктитут", phrase: "ᓇᒡᓕᒋᕙᒋᑦ" },
+      { lang: "Гренланд", phrase: "Asavakkit" },
 Use code with caution.
-{ lang: "Латин", phrase: "Te amo" },
-{ lang: "Эсперанто", phrase: "Mi amas vin" },
-{ lang: "Кечуа", phrase: "Kuyayki" },
-{ lang: "Гуарани", phrase: "Rohayhu" },
-{ lang: "Навахо", phrase: "Ayóóʼánííníshʼní" },
-{ lang: "Чероки", phrase: "ᎬᎨᏳᎢ" },
-{ lang: "Инуктитут", phrase: "ᓇᒡᓕᒋᕙᒋᑦ" },
-{ lang: "Гренланд", phrase: "Asavakkit" },
 { lang: "Люксембург", phrase: "Ech hunn dech gär" },
 { lang: "Фриз", phrase: "Ik hâld fan dy" },
 { lang: "Корсик", phrase: "Ti tengu caru" },
@@ -374,7 +367,7 @@ const cardIndex = document.getElementById('cardIndex');
 const cardPhrase = document.getElementById('cardPhrase');
 const cardLang = document.getElementById('cardLang');
 const totalPetals = 143;
-const goldenAngle = 137.508; // Алтан харьцааны өнцөг
+const goldenAngle = 137.508;
 let petals = [];
 let isSpinning = true;
 let rotationAngle = 0;
@@ -384,11 +377,9 @@ petals = [];
 for (let i = 0; i < totalPetals; i++) {
 const petal = document.createElement('div');
 petal.className = 'petal';
-// Дэлбээ бүр өөр өөр хэл авна
-const data = languages[i];
+const data = languages[i % languages.length];
 const angle = i * goldenAngle;
 const progress = i / totalPetals;
-// Дэлбээний хэмжээ ба хоорондын зайг илүү ялгаатай болгов
 const width = 44 + progress * 105;
 const height = 62 + progress * 145;
 const radius = 12 + progress * 130;
@@ -397,7 +388,6 @@ petal.style.width = ${width}px;
 petal.style.height = ${height}px;
 petal.style.marginLeft = ${-width / 2}px;
 petal.style.zIndex = totalPetals - i;
-// Дэлбээ бүрийн өнгийг сөөлжүүлж илүү тод ялгаруулах
 const shadeOffset = (i % 3) * 4;
 const lightness = 24 + progress * 22 + shadeOffset;
 petal.style.background = linear-gradient(180deg, hsl(351, 88%, ${lightness + 14}%) 0%, hsl(348, 90%, ${lightness}%) 50%, #1a0104 100%);
