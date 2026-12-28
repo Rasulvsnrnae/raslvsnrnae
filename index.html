@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>143 Хэлний Сарнай</title>
+<title>143 Хэлний Уран Сарнай</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-body{background:radial-gradient(circle,#1e050d,#090104);overflow:hidden;width:100vw;height:100vh;font-family:sans-serif;touch-action:none}
+body{background:radial-gradient(circle at 50% 42%,#2b0614 0%,#120208 55%,#050002 100%);overflow:hidden;width:100vw;height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
 canvas{display:block;width:100%;height:100%;cursor:grab}
-.top{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(25,5,12,.8);border:1px solid rgba(255,105,135,.35);color:#ffd6e0;padding:8px 16px;border-radius:99px;font-size:13px;white-space:nowrap;z-index:10;pointer-events:none}
-.bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(25,5,12,.88);border:1px solid rgba(255,105,135,.4);padding:8px 14px;border-radius:99px;z-index:10}
-button{background:rgba(255,77,109,.25);border:1px solid rgba(255,117,143,.5);color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
+canvas:active{cursor:grabbing}
+.top{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(30,6,15,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,115,145,.35);color:#ffe0e8;padding:8px 16px;border-radius:99px;font-size:13px;white-space:nowrap;z-index:10;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(30,6,15,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,115,145,.4);padding:8px 14px;border-radius:99px;z-index:10;box-shadow:0 8px 25px rgba(0,0,0,.7)}
+button{background:rgba(255,77,109,.25);border:1px solid rgba(255,117,143,.5);color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;transition:.2s}
+button:hover{background:rgba(255,77,109,.5)}
 .rst{width:auto;padding:0 12px;border-radius:99px;font-size:12px}
-input{width:110px;accent-color:#ff4d6d}
-span{color:#ffb3c1;font-size:13px;min-width:42px;text-align:center}
+input{width:110px;accent-color:#ff4d6d;cursor:pointer}
+span{color:#ffb3c1;font-size:13px;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<div class="top" id="st">🌹 143 хэлний сарнай — Удахгүй 7x томорно...</div>
+<div class="top" id="st">🌹 143 хэлний уран сарнай — Удахгүй 7x томорно...</div>
 <canvas id="c"></canvas>
 <div class="bar">
 <button id="out">−</button>
@@ -32,23 +34,84 @@ const c=document.getElementById('c'),x=c.getContext('2d'),sl=document.getElement
 let w,h,sc=1,tsc=1,ox=0,oy=0,dr=false,sx=0,sy=0,ui=false,pd=null,ps=1;
 function rz(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio}
 addEventListener('resize',rz);rz();
-const it=[];
-for(let i=0;i<420;i++){
-  const tx=P[i%P.length];
-  if(i<340){
-    const t=(i/340)*Math.PI*14,rf=Math.pow(i/340,.65),pw=1+.28*Math.sin(5*t+rf*4),r=rf*165*pw;
-    it.push({tx,x:Math.cos(t)*r,y:Math.sin(t)*r-45,a:t+Math.PI/2,cl:`hsl(${340+rf*18},90%,${42+(1-rf)*28}%)`,sz:6.5+rf*3});
-  }else{
-    const s=i-340;
-    if(s<50)it.push({tx,x:Math.sin(s*.15)*10,y:115+(s/50)*190,a:0,cl:'#38b000',sz:6.5});
-    else{const l=s-50,sd=l%2?1:-1,sp=Math.floor(l/2)/15;it.push({tx,x:sd*(15+sp*75),y:185+(sd===1?0:35)-Math.sin(sp*Math.PI)*25,a:sd*-.45,cl:'#70e000',sz:6.5});}
+const it=[];let idx=0;
+const nx=()=>P[(idx++)%P.length];
+
+// 1. Сарнайн 9 давхар дэлбээ (дотроосоо гадагш дэлгэрсэн уран хэлбэр)
+const layers=9;
+for(let L=0;L<layers;L++){
+  const pCount=3+Math.floor(L*0.65);
+  const baseR=16+L*17.5;
+  const pts=28+L*12;
+  const rotOff=L*1.15;
+  for(let j=0;j<pts;j++){
+    const th=(j/pts)*Math.PI*2;
+    const lobe=Math.pow(Math.abs(Math.sin((pCount*th)/2)),0.55);
+    const wave=1+0.34*lobe+0.08*Math.cos(pCount*th*2);
+    const r=baseR*wave;
+    const px=Math.cos(th+rotOff)*r;
+    const py=Math.sin(th+rotOff)*r*0.92-58;
+    const isEdge=lobe>0.82;
+    const hue=336+(L/layers)*16;
+    const sat=88+(L/layers)*10;
+    const lig=isEdge?(56+(L/layers)*16):(28+(L/layers)*26);
+    it.push({tx:nx(),x:px,y:py,a:th+rotOff+Math.PI/2,cl:`hsl(${hue},${sat}%,${lig}%)`,sz:4.8+(L/layers)*2.8,gl:isEdge});
   }
 }
-setTimeout(()=>{if(!ui){tsc=7;st.textContent="✨ 7x томорлоо — Гүйлгэж уншина уу"}},3500);
+
+// 2. Сарнайн голын хуйларсан цоморлиг
+for(let k=0;k<48;k++){
+  const t=(k/48)*Math.PI*6;
+  const r=2+(k/48)*18;
+  it.push({tx:nx(),x:Math.cos(t)*r,y:Math.sin(t)*r-58,a:t+Math.PI/2,cl:'#ff758f',sz:4.4,gl:true});
+}
+
+// 3. Цоморлигийн доорх ногоон цомирлог (Sepals)
+for(let s=-2;s<=2;s++){
+  for(let k=0;k<6;k++){
+    const ang=Math.PI/2+s*0.36;
+    const dist=58+k*7;
+    it.push({tx:nx(),x:Math.cos(ang)*dist*1.15,y:-45+Math.sin(ang)*dist*0.65,a:ang+Math.PI/2,cl:'#2b9348',sz:5.2,gl:false});
+  }
+}
+
+// 4. Муруй иш болон өргөснүүд
+for(let s=0;s<65;s++){
+  const pr=s/65;
+  const sy=102+pr*215;
+  const sx=Math.sin(pr*Math.PI*1.3)*16;
+  const ang=Math.PI/2+Math.cos(pr*Math.PI*1.3)*0.18;
+  it.push({tx:nx(),x:sx,y:sy,a:ang,cl:pr<0.3?'#2b9348':'#38b000',sz:5.6,gl:false});
+  if(s===18||s===42){
+    const sd=s===18?1:-1;
+    it.push({tx:nx(),x:sx+sd*11,y:sy,a:sd*0.5,cl:'#55a630',sz:4.8,gl:false});
+  }
+}
+
+// 5. Хоёр талын зүрхэн хэлбэртэй хөрөөний иртэй навч
+[-1,1].forEach((sd,li)=>{
+  const by=li===0?168:215;
+  const bx=Math.sin(((by-102)/215)*Math.PI*1.3)*16;
+  for(let u=0;u<=1;u+=0.075){
+    const ang=u*Math.PI*2;
+    const lx=16*Math.pow(Math.sin(ang),3);
+    const ly=-(13*Math.cos(ang)-5*Math.cos(2*ang)-2*Math.cos(3*ang)-Math.cos(4*ang));
+    const rot=sd*0.65;
+    const scL=2.6;
+    const rx=(lx*Math.cos(rot)-ly*Math.sin(rot))*scL;
+    const ry=(lx*Math.sin(rot)+ly*Math.cos(rot))*scL;
+    it.push({tx:nx(),x:bx+sd*48+rx,y:by-12+ry,a:ang+rot,cl:Math.abs(lx)>10?'#80ed99':'#38b000',sz:5.0,gl:false});
+  }
+  for(let v=0;v<8;v++){
+    it.push({tx:nx(),x:bx+sd*(10+v*9),y:by-v*3.5,a:sd*-0.35,cl:'#70e000',sz:5.0,gl:false});
+  }
+});
+
+setTimeout(()=>{if(!ui){tsc=7;st.textContent="✨ 7x томорлоо — Хуруугаар эсвэл хулганаар гүйлгэж уншина уу"}},3500);
 function zm(v){ui=true;tsc=Math.min(10,Math.max(.6,v))}
 document.getElementById('in').onclick=()=>zm(tsc+1);
 document.getElementById('out').onclick=()=>zm(tsc-1);
-document.getElementById('rs').onclick=()=>{ui=true;tsc=1;ox=0;oy=0;st.textContent="🌹 Анхны хэмжээ"};
+document.getElementById('rs').onclick=()=>{ui=true;tsc=1;ox=0;oy=0;st.textContent="🌹 Сарнай анхны хэмжээнд орлоо"};
 sl.oninput=e=>zm(parseFloat(e.target.value));
 c.addEventListener('wheel',e=>{e.preventDefault();zm(tsc-e.deltaY*.003)},{passive:false});
 c.addEventListener('mousedown',e=>{dr=true;sx=e.clientX-ox;sy=e.clientY-oy});
@@ -64,16 +127,26 @@ c.addEventListener('touchmove',e=>{
   else if(e.touches.length===2&&pd){zm(ps*(Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)/pd))}
 },{passive:false});
 c.addEventListener('touchend',()=>{dr=false;pd=null});
+
 function loop(){
   sc+=(tsc-sc)*.045;sl.value=sc.toFixed(1);zv.textContent=sc.toFixed(1)+'x';
   x.clearRect(0,0,w,h);x.save();
   const d=devicePixelRatio||1;
   x.translate(w/2+ox*d,h/2+oy*d);x.scale(sc*d,sc*d);
   x.textAlign='center';x.textBaseline='middle';
-  for(let i=0;i<it.length;i++){const o=it[i];x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.cl;x.font=`600 ${o.sz}px sans-serif`;x.fillText(o.tx,0,0);x.restore()}
+  for(let i=0;i<it.length;i++){
+    const o=it[i];
+    x.save();x.translate(o.x,o.y);x.rotate(o.a);
+    x.fillStyle=o.cl;
+    if(o.gl&&sc<3){x.shadowColor='#ff4d6d';x.shadowBlur=4}
+    x.font=`600 ${o.sz}px sans-serif`;
+    x.fillText(o.tx,0,0);
+    x.restore();
+  }
   x.restore();requestAnimationFrame(loop);
 }
 loop();
 </script>
 </body>
 </html>
+
