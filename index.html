@@ -1,327 +1,299 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>143 - 3D Text Rose</title>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #040002;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    #ui {
-      position: fixed;
-      bottom: 20px;
-      left: 0;
-      width: 100%;
-      text-align: center;
-      color: rgba(255, 195, 210, 0.8);
-      font-size: 13px;
-      letter-spacing: 1.5px;
-      pointer-events: none;
-      text-shadow: 0 0 12px rgba(255, 20, 80, 0.9);
-    }
-    #err {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
-      color: #ff9aa2;
-      background: rgba(40, 0, 10, 0.85);
-      border: 1px solid rgba(255, 120, 140, 0.4);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      display: none;
-      white-space: pre-wrap;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>143 - Би чамд хайртай</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #030001;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  #hint {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+    color: rgba(255, 180, 200, 0.65);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    pointer-events: none;
+    text-shadow: 0 0 10px rgba(255, 20, 80, 0.8);
+  }
+</style>
 </head>
 <body>
-  <div id="err"></div>
-  <div id="ui">143 • ЧИРЖ ЭРГҮҮЛЭХ • ТОМРУУЛЖ ХАРАХ</div>
+<canvas id="c"></canvas>
+<div id="hint">143 • ЧИРЖ ЭРГҮҮЛЭХ • ТОМРУУЛЖ ХАРАХ</div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
-      }
-    }
-  </script>
+<script>
+(function() {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  let W, H, dpr;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
 
-    const errBox = document.getElementById('err');
-    const showErr = (msg) => {
-      errBox.style.display = 'block';
-      errBox.textContent = msg;
-    };
+  const phrases = [
+    "Би чамд хайртай", "I love you", "Je t'aime", "Ich liebe dich", "Ti amo",
+    "Te quiero", "사랑해", "愛してる", "我爱你", "Я тебя люблю",
+    "Seni seviyorum", "أحبك", "Eu te amo", "Ik hou van je", "Jag älskar dig",
+    "Jeg elsker deg", "Minä rakastan sinua", "Kocham cię", "Miluji tě", "Szeretlek",
+    "Te iubesc", "Σ' αγαπώ", "Anh yêu em", "ฉันรักคุณ", "Aku cinta kamu",
+    "Mahal kita", "Nakupenda", "Të dua", "Mən səni sevirəm", "Volim te",
+    "Обичам те", "T'estimo", "Ma armastan sind", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
+    "Ég elska þig", "Мен сени сүйөм", "Мен сені жақсы көремін", "ខ្ញុំស្រលាញ់អ្នក",
+    "Es tevi mīlu", "Aš tave myliu", "Те сакам", "Saya sayang awak", "Inħobbok",
+    "म तिमीलाई माया गर्छु", "دوستت دارم", "Я тебе кохаю", "Men seni sevaman"
+  ];
 
-    window.addEventListener('error', (e) => showErr('Алдаа: ' + e.message));
-    window.addEventListener('unhandledrejection', (e) => showErr('Сүлжээ/Модулийн алдаа: ' + (e.reason?.message || e.reason)));
+  // Үг бүрийг урьдчилан зураг (Sprite) болгож хурдасгах
+  const sprites = phrases.map((text) => {
+    const off = document.createElement('canvas');
+    const octx = off.getContext('2d');
+    const isMN = text === "Би чамд хайртай";
+    const font = (isMN ? 'bold 20px ' : '600 18px ') + 'sans-serif';
+    octx.font = font;
+    const w = Math.ceil(octx.measureText(text).width) + 12;
+    const h = 30;
+    off.width = w;
+    off.height = h;
+    octx.font = font;
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillStyle = '#ffffff';
+    octx.fillText(text, w / 2, h / 2);
+    return { canvas: off, w: w, h: h, isMN: isMN };
+  });
 
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040002, 0.03);
+  // Өнгөний хувилбарууд үүсгэх (Гүн улаанаас тод ягаан руу + ногоон)
+  function tintSprite(sprite, color) {
+    const c = document.createElement('canvas');
+    c.width = sprite.w;
+    c.height = sprite.h;
+    const g = c.getContext('2d');
+    g.drawImage(sprite.canvas, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 5.5, 14.5);
+  const palette = [
+    '#590216', '#8a0422', '#bd0831', '#e61042', '#ff2a5f', '#ff6b91', '#ffd6e0',
+    '#144d23', '#1f7034', '#2d9648'
+  ];
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    document.body.appendChild(renderer.domElement);
+  const tintedCache = sprites.map((sp) =>
+    palette.map((col) => tintSprite(sp, col))
+  );
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.target.set(0, 0.4, 0);
+  const particles = [];
+  const R = 185;
 
-    const phrases = [
-      "Би чамд хайртай", "I love you", "Je t'aime", "Ich liebe dich", "Ti amo",
-      "Te quiero", "사랑해", "愛してる", "我爱你", "Я тебя люблю",
-      "Seni seviyorum", "أحبك", "Eu te amo", "Ik hou van je", "Jag älskar dig",
-      "Jeg elsker deg", "Minä rakastan sinua", "Kocham cię", "Miluji tě", "Szeretlek",
-      "Te iubesc", "Σ' αγαπώ", "Anh yêu em", "ฉันรักคุณ", "Aku cinta kamu",
-      "Mahal kita", "Nakupenda", "Të dua", "Mən səni sevirəm", "Volim te",
-      "Обичам те", "T'estimo", "Ma armastan sind", "אני אוהב אותך", "मैं तुमसे प्यार करता हूँ",
-      "Ég elska þig", "Мен сени сүйөм", "Мен сені жақсы көремін", "ខ្ញុំស្រលាញ់អ្នក",
-      "Es tevi mīlu", "Aš tave myliu", "Те сакам", "Saya sayang awak", "Inħobbok",
-      "म तिमीलाई माया गर्छु", "دوستت دارم", "Я тебе кохаю", "Men seni sevaman"
-    ];
+  // 1. 3D Сарнайн дэлбээнүүд (2,600 цэг)
+  const petalSteps = 320;
+  const radialSteps = 8;
+  const maxTheta = 10.5 * Math.PI * 2;
 
-    function createTextAtlas() {
-      const cols = 4;
-      const rows = Math.ceil(phrases.length / cols);
-      const cellW = 512;
-      const cellH = 96;
+  for (let i = 0; i < petalSteps; i++) {
+    const t = (i / petalSteps) * maxTheta;
+    const phi = (Math.PI / 2) * Math.exp(-t / (8.5 * Math.PI));
+    const modT = (3.6 * t) % (2 * Math.PI);
+    const X = 1 - 0.5 * Math.pow((1.25 * Math.pow(1 - modT / Math.PI, 2)) - 0.25, 2);
 
-      const c = document.createElement('canvas');
-      c.width = cols * cellW;
-      c.height = rows * cellH;
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      phrases.forEach((text, i) => {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const x = col * cellW + cellW / 2;
-        const y = row * cellH + cellH / 2;
-
-        ctx.font = text === "Би чамд хайртай" ? 'bold 38px sans-serif' : '600 34px sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, x, y);
-      });
-
-      const texture = new THREE.CanvasTexture(c);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      return { texture, cols, rows };
-    }
-
-    const atlas = createTextAtlas();
-    const totalInstances = 12000;
-
-    const geometry = new THREE.PlaneGeometry(0.68, 0.14);
-    const uvOffsets = new Float32Array(totalInstances * 2);
-    const colors = new Float32Array(totalInstances * 3);
-
-    const startPos = [];
-    const targetPos = [];
-    const targetQuat = [];
-    const scales = [];
-
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    let idx = 0;
-
-    // 1. Дэлбээнүүд
-    const petalCount = 9800;
-    const maxTheta = 11 * Math.PI * 2;
-    for (let i = 0; i < petalCount && idx < totalInstances; i++) {
-      const u = i / petalCount;
-      const t = u * maxTheta;
-      const x = Math.random();
-
-      const phi = (Math.PI / 2) * Math.exp(-t / (8.5 * Math.PI));
-      const modT = (3.6 * t) % (2 * Math.PI);
-      const X = 1 - 0.5 * Math.pow((1.25 * Math.pow(1 - modT / Math.PI, 2)) - 0.25, 2);
+    for (let j = 1; j <= radialSteps; j++) {
+      const x = j / radialSteps;
       const y = 1.95653 * (x * x) * Math.pow(1.27689 * x - 1, 2) * Math.sin(phi);
       const r = X * (x * Math.sin(phi) + y * Math.cos(phi));
 
-      const scaleR = 3.1;
-      const px = scaleR * r * Math.sin(t);
-      const pz = scaleR * r * Math.cos(t);
-      const py = scaleR * X * (x * Math.cos(phi) - y * Math.sin(phi)) + 1.2;
+      const px = R * r * Math.sin(t);
+      const pz = R * r * Math.cos(t);
+      const py = -R * X * (x * Math.cos(phi) - y * Math.sin(phi)) + 20;
 
-      dummy.position.set(px, py, pz);
-      dummy.lookAt(px * 1.5, py + 1.8, pz * 1.5);
-      dummy.rotateZ((Math.random() - 0.5) * 0.2);
+      const sIdx = (i * radialSteps + j) % sprites.length;
+      let cIdx = Math.min(5, Math.floor(x * 6));
+      if (sprites[sIdx].isMN && x > 0.7) cIdx = 6;
 
-      targetPos.push(new THREE.Vector3(px, py, pz));
-      targetQuat.push(dummy.quaternion.clone());
-      scales.push(0.65 + x * 0.55);
-
-      const phraseIdx = i % phrases.length;
-      if (phrases[phraseIdx] === "Би чамд хайртай" && x > 0.65) {
-        color.setHSL(0.96, 1.0, 0.85);
-      } else {
-        color.setHSL(0.95 + x * 0.03, 0.92, 0.22 + x * 0.42);
-      }
-      colors[idx * 3] = color.r;
-      colors[idx * 3 + 1] = color.g;
-      colors[idx * 3 + 2] = color.b;
-
-      uvOffsets[idx * 2] = (phraseIdx % atlas.cols) / atlas.cols;
-      uvOffsets[idx * 2 + 1] = 1 - (Math.floor(phraseIdx / atlas.cols) + 1) / atlas.rows;
-      idx++;
+      particles.push({
+        sx: (Math.random() - 0.5) * 900,
+        sy: (Math.random() - 0.5) * 900,
+        sz: (Math.random() - 0.5) * 900,
+        tx: px, ty: py, tz: pz,
+        img: tintedCache[sIdx][cIdx],
+        baseScale: 0.42 + x * 0.28
+      });
     }
+  }
 
-    // 2. Иш
-    const stemCount = 1100;
-    for (let i = 0; i < stemCount && idx < totalInstances; i++) {
-      const t = i / stemCount;
-      const angle = i * 0.8;
-      const radius = 0.11 * (1 - t * 0.25);
-      const curveX = Math.sin(t * 2.5) * 0.25;
-      const px = curveX + Math.cos(angle) * radius;
-      const pz = Math.sin(angle) * radius;
-      const py = 1.4 - t * 5.0;
+  // 2. Иш (Stem)
+  for (let i = 0; i < 160; i++) {
+    const t = i / 160;
+    const angle = i * 1.1;
+    const rad = 6 * (1 - t * 0.25);
+    const cx = Math.sin(t * 2.5) * 16;
+    const px = cx + Math.cos(angle) * rad;
+    const pz = Math.sin(angle) * rad;
+    const py = 25 + t * 255;
 
-      dummy.position.set(px, py, pz);
-      dummy.lookAt(curveX, py, 0);
-      dummy.rotateY(Math.PI);
-
-      targetPos.push(new THREE.Vector3(px, py, pz));
-      targetQuat.push(dummy.quaternion.clone());
-      scales.push(0.6);
-
-      color.setHSL(0.35, 0.75, 0.28 + Math.random() * 0.16);
-      colors[idx * 3] = color.r;
-      colors[idx * 3 + 1] = color.g;
-      colors[idx * 3 + 2] = color.b;
-
-      const phraseIdx = (i + 7) % phrases.length;
-      uvOffsets[idx * 2] = (phraseIdx % atlas.cols) / atlas.cols;
-      uvOffsets[idx * 2 + 1] = 1 - (Math.floor(phraseIdx / atlas.cols) + 1) / atlas.rows;
-      idx++;
-    }
-
-    // 3. Навч
-    const leafConfigs = [
-      { yBase: -0.6, dir: 1, rotZ: 0.35 },
-      { yBase: -1.7, dir: -1, rotZ: -0.4 }
-    ];
-    leafConfigs.forEach((leaf, lIdx) => {
-      const countPerLeaf = Math.floor((totalInstances - idx) / (2 - lIdx));
-      for (let i = 0; i < countPerLeaf && idx < totalInstances; i++) {
-        const u = Math.random();
-        const v = (Math.random() - 0.5) * 2;
-        const width = Math.sin(u * Math.PI) * 0.65;
-
-        const lx = leaf.dir * (u * 2.1);
-        const lz = v * width;
-        const ly = leaf.yBase + Math.sin(u * Math.PI) * 0.25 - Math.abs(v) * 0.12;
-
-        dummy.position.set(lx, ly, lz);
-        dummy.rotation.set(0.3, 0, leaf.rotZ);
-
-        targetPos.push(new THREE.Vector3(lx, ly, lz));
-        targetQuat.push(dummy.quaternion.clone());
-        scales.push(0.65);
-
-        color.setHSL(0.36, 0.8, 0.3 + (1 - Math.abs(v)) * 0.2);
-        colors[idx * 3] = color.r;
-        colors[idx * 3 + 1] = color.g;
-        colors[idx * 3 + 2] = color.b;
-
-        const phraseIdx = (i + lIdx * 13) % phrases.length;
-        uvOffsets[idx * 2] = (phraseIdx % atlas.cols) / atlas.cols;
-        uvOffsets[idx * 2 + 1] = 1 - (Math.floor(phraseIdx / atlas.cols) + 1) / atlas.rows;
-        idx++;
-      }
+    const sIdx = (i + 3) % sprites.length;
+    const cIdx = 7 + (i % 2);
+    particles.push({
+      sx: (Math.random() - 0.5) * 900,
+      sy: (Math.random() - 0.5) * 900,
+      sz: (Math.random() - 0.5) * 900,
+      tx: px, ty: py, tz: pz,
+      img: tintedCache[sIdx][cIdx],
+      baseScale: 0.42
     });
+  }
 
-    for (let i = 0; i < idx; i++) {
-      startPos.push(new THREE.Vector3(
-        (Math.random() - 0.5) * 24,
-        (Math.random() - 0.5) * 24,
-        (Math.random() - 0.5) * 24
-      ));
+  // 3. Хоёр навч
+  [
+    { yBase: 120, dir: 1 },
+    { yBase: 185, dir: -1 }
+  ].forEach((leaf, lIdx) => {
+    for (let i = 0; i < 140; i++) {
+      const u = Math.random();
+      const v = (Math.random() - 0.5) * 2;
+      const w = Math.sin(u * Math.PI) * 34;
+      const lx = leaf.dir * (u * 105);
+      const lz = v * w;
+      const ly = leaf.yBase - Math.sin(u * Math.PI) * 18 + Math.abs(v) * 6;
+
+      const sIdx = (i + lIdx * 11) % sprites.length;
+      const cIdx = 8 + (Math.abs(v) < 0.4 ? 1 : 0);
+      particles.push({
+        sx: (Math.random() - 0.5) * 900,
+        sy: (Math.random() - 0.5) * 900,
+        sz: (Math.random() - 0.5) * 900,
+        tx: lx, ty: ly, tz: lz,
+        img: tintedCache[sIdx][cIdx],
+        baseScale: 0.44
+      });
+    }
+  });
+
+  let rotY = 0.3;
+  let rotX = 0.45;
+  let zoom = 1.0;
+  let dragging = false;
+  let lx = 0, ly = 0;
+
+  canvas.addEventListener('mousedown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    rotY += (e.clientX - lx) * 0.008;
+    rotX = Math.max(-0.7, Math.min(1.25, rotX + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    dragging = true;
+    lx = e.touches[0].clientX;
+    ly = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', () => { dragging = false; });
+  window.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    rotY += (e.touches[0].clientX - lx) * 0.008;
+    rotX = Math.max(-0.7, Math.min(1.25, rotX + (e.touches[0].clientY - ly) * 0.008));
+    lx = e.touches[0].clientX;
+    ly = e.touches[0].clientY;
+  }, { passive: true });
+
+  canvas.addEventListener('wheel', (e) => {
+    zoom = Math.max(0.45, Math.min(2.5, zoom - e.deltaY * 0.001));
+  }, { passive: true });
+
+  const startTime = performance.now();
+
+  function render(now) {
+    const elapsed = (now - startTime) / 1000;
+    const progress = Math.min(1, elapsed / 3.8);
+    const ease = 1 - Math.pow(1 - progress, 4);
+
+    ctx.fillStyle = '#030001';
+    ctx.fillRect(0, 0, W, H);
+
+    // Ар талын зөөлөн улаан гэрэл
+    const grad = ctx.createRadialGradient(W / 2, H / 2 - 40, 10, W / 2, H / 2 - 40, 260 * zoom);
+    grad.addColorStop(0, 'rgba(180, 10, 50, 0.22)');
+    grad.addColorStop(1, 'rgba(3, 0, 1, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    if (!dragging) rotY += 0.006;
+
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    const fov = 620;
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    const list = new Array(particles.length);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const cx = p.sx + (p.tx - p.sx) * ease;
+      const cy = (p.sy + (p.ty - p.sy) * ease) - 45;
+      const cz = p.sz + (p.tz - p.sz) * ease;
+
+      const x1 = cx * cosY - cz * sinY;
+      const z1 = cz * cosY + cx * sinY;
+      const y2 = cy * cosX - z1 * sinX;
+      const z2 = z1 * cosX + cy * sinX;
+
+      const scale = (fov / (fov + z2 + 340)) * zoom;
+      list[i] = {
+        x: W / 2 + x1 * scale,
+        y: H / 2 + y2 * scale,
+        z: z2,
+        s: scale * p.baseScale,
+        img: p.img
+      };
     }
 
-    geometry.setAttribute('aUvOffset', new THREE.InstancedBufferAttribute(uvOffsets, 2));
-    geometry.setAttribute('aColor', new THREE.InstancedBufferAttribute(colors, 3));
+    list.sort((a, b) => b.z - a.z);
 
-    const cellScaleX = (1 / atlas.cols).toFixed(6);
-    const cellScaleY = (1 / atlas.rows).toFixed(6);
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      if (item.s <= 0.05) continue;
+      const alpha = Math.max(0.15, Math.min(0.95, (420 - item.z) / 520));
+      ctx.globalAlpha = alpha;
+      const w = item.img.width * item.s;
+      const h = item.img.height * item.s;
+      ctx.drawImage(item.img, item.x - w / 2, item.y - h / 2, w, h);
+    }
 
-    const material = new THREE.MeshBasicMaterial({
-      map: atlas.texture,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
-    });
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(render);
+  }
 
-    material.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          attribute vec2 aUvOffset;
-          attribute vec3 aColor;
-          varying vec2 vCustomUv;
-          varying vec3 vCustomColor;`
-        )
-        .replace(
-          '#include <uv_vertex>',
-          `#include <uv_vertex>
-          vCustomUv = aUvOffset + uv * vec2(${cellScaleX}, ${cellScaleY});
-          vCustomColor = aColor;`
-        );
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
 
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          varying vec2 vCustomUv;
-varying vec3 vCustomColor;) .replace( '#include <map_fragment>',vec4 texelColor = texture2D(map, vCustomUv);
-diffuseColor *= texelColor;
-diffuseColor.rgb *= vCustomColor * 1.6;`
-);
-};
-const instancedMesh = new THREE.InstancedMesh(geometry, material, idx);
-scene.add(instancedMesh);
-const clock = new THREE.Clock();
-function animate() {
-requestAnimationFrame(animate);
-const elapsed = clock.getElapsedTime();
-const progress = Math.min(1, elapsed / 4.2);
-const ease = 1 - Math.pow(1 - progress, 4);
-for (let i = 0; i < idx; i++) {
-dummy.position.lerpVectors(startPos[i], targetPos[i], ease);
-dummy.quaternion.copy(targetQuat[i]);
-dummy.scale.setScalar(scales[i] * (0.35 + 0.65 * ease));
-dummy.updateMatrix();
-instancedMesh.setMatrixAt(i, dummy.matrix);
-}
-instancedMesh.instanceMatrix.needsUpdate = true;
-instancedMesh.rotation.y = elapsed * 0.16;
-controls.update();
-renderer.render(scene, camera);
-}
-window.addEventListener('resize', () => {
-camera.aspect = window.innerWidth / window.innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(window.innerWidth, window.innerHeight);
-});
-animate();
