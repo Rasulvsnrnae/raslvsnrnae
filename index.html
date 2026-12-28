@@ -328,12 +328,12 @@ const cardPhrase = document.getElementById('cardPhrase');
 const cardLang = document.getElementById('cardLang');
 const totalPetals = 143;
 const goldenAngle = 137.508;
-let petals = [];
+let petals = new Array();
 let isSpinning = true;
 let rotationAngle = 0;
 function createRose() {
 rose.innerHTML = '';
-petals = [];
+petals = new Array();
 for (let i = 0; i < totalPetals; i++) {
 const petal = document.createElement('div');
 petal.className = 'petal';
@@ -344,30 +344,30 @@ const width = 44 + progress * 105;
 const height = 62 + progress * 145;
 const radius = 12 + progress * 130;
 const tilt = 18 + progress * 64;
-petal.style.width = ${width}px;
-petal.style.height = ${height}px;
-petal.style.marginLeft = ${-width / 2}px;
+petal.style.width = width + 'px';
+petal.style.height = height + 'px';
+petal.style.marginLeft = (-width / 2) + 'px';
 petal.style.zIndex = totalPetals - i;
 const shadeOffset = (i % 3) * 4;
 const lightness = 24 + progress * 22 + shadeOffset;
-petal.style.background = linear-gradient(180deg, hsl(351, 88%, ${lightness + 14}%) 0%, hsl(348, 90%, ${lightness}%) 50%, #1a0104 100%);
-const baseTransform = rotateZ(${angle}deg) translateY(-${radius}px) rotateX(${tilt}deg);
+petal.style.background = 'linear-gradient(180deg, hsl(351, 88%, ' + (lightness + 14) + '%) 0%, hsl(348, 90%, ' + lightness + '%) 50%, #1a0104 100%)';
+const baseTransform = 'rotateZ(' + angle + 'deg) translateY(-' + radius + 'px) rotateX(' + tilt + 'deg)';
 petal.dataset.transform = baseTransform;
-petal.style.transform = rotateZ(${angle}deg) translateY(0px) rotateX(0deg) scale(0.2);
+petal.style.transform = 'rotateZ(' + angle + 'deg) translateY(0px) rotateX(0deg) scale(0.2)';
 const phraseEl = document.createElement('div');
 phraseEl.className = 'phrase';
 phraseEl.textContent = data.phrase;
-phraseEl.style.fontSize = ${Math.max(8, 8.5 + progress * 6.5)}px;
+phraseEl.style.fontSize = Math.max(8, 8.5 + progress * 6.5) + 'px';
 const langEl = document.createElement('div');
 langEl.className = 'lang';
-langEl.textContent = #${i + 1} ${data.lang};
-langEl.style.fontSize = ${Math.max(6, 6.5 + progress * 3.5)}px;
+langEl.textContent = '#' + (i + 1) + ' ' + data.lang;
+langEl.style.fontSize = Math.max(6, 6.5 + progress * 3.5) + 'px';
 petal.appendChild(phraseEl);
 petal.appendChild(langEl);
-const showInfo = () => {
-cardIndex.textContent = Дэлбээ #${i + 1} / 143;
+const showInfo = function() {
+cardIndex.textContent = 'Дэлбээ #' + (i + 1) + ' / 143';
 cardPhrase.textContent = data.phrase;
-cardLang.textContent = ${data.lang} хэлээр;
+cardLang.textContent = data.lang + ' хэлээр';
 };
 petal.addEventListener('mouseenter', showInfo);
 petal.addEventListener('click', showInfo);
@@ -376,14 +376,14 @@ petals.push(petal);
 }
 }
 function bloomRose() {
-petals.forEach((p, idx) => {
+petals.forEach(function(p, idx) {
 p.classList.remove('visible');
 p.style.transition = 'none';
-p.style.transform = rotateZ(${idx * goldenAngle}deg) translateY(0px) rotateX(0deg) scale(0.2);
+p.style.transform = 'rotateZ(' + (idx * goldenAngle) + 'deg) translateY(0px) rotateX(0deg) scale(0.2)';
 });
-setTimeout(() => {
-petals.forEach((petal, i) => {
-setTimeout(() => {
+setTimeout(function() {
+petals.forEach(function(petal, i) {
+setTimeout(function() {
 petal.style.transition = 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease';
 petal.classList.add('visible');
 petal.style.transform = petal.dataset.transform;
@@ -394,7 +394,7 @@ petal.style.transform = petal.dataset.transform;
 function animate() {
 if (isSpinning) {
 rotationAngle += 0.22;
-rose.style.transform = rotateX(26deg) rotateZ(${rotationAngle}deg);
+rose.style.transform = 'rotateX(26deg) rotateZ(' + rotationAngle + 'deg)';
 }
 requestAnimationFrame(animate);
 }
@@ -404,6 +404,5 @@ document.getElementById('spinBtn').textContent = isSpinning ? 'Эргэлтий�
 }
 createRose();
 bloomRose();
-animate();
-
-
+animate()
+ 
