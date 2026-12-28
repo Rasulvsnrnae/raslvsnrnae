@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>143 Хэлний Сарнай — Би чамд хайртай</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: radial-gradient(circle at center, #1e050d 0%, #090104 100%);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    touch-action: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  .top-banner {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(25, 5, 12, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 105, 135, 0.3);
+    color: #ffd6e0;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  .controls {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(25, 5, 12, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 105, 135, 0.35);
+    padding: 10px 16px;
+    border-radius: 999px;
+    z-index: 10;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+  }
+
+  .btn {
+    background: rgba(255, 77, 109, 0.2);
+    border: 1px solid rgba(255, 117, 143, 0.45);
+    color: #fff0f3;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: rgba(255, 77, 109, 0.45); }
+  .btn-reset {
+    width: auto;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  input[type="range"] {
+    width: 120px;
+    accent-color: #ff4d6d;
+    cursor: pointer;
+  }
+
+  .zoom-label {
+    color: #ffb3c1;
+    font-size: 13px;
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-banner" id="statusText">🌹 143 хэлний сарнай бүтээгдлээ — Тун удахгүй 7x томорно...</div>
+
+<canvas id="roseCanvas"></canvas>
+
+<div class="controls">
+  <button class="btn" id="zoomOut" title="Жижигрүүлэх">−</button>
+  <input type="range" id="zoomSlider" min="0.6" max="10" step="0.1" value="1">
+  <button class="btn" id="zoomIn" title="Томруулах">+</button>
+  <span class="zoom-label" id="zoomVal">1.0x</span>
+  <button class="btn btn-reset" id="resetBtn">Эхлэх</button>
+</div>
+
+<script>
+const phrases = [
+  "Би чамд хайртай","I love you","Te amo","Je t'aime","Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю","사랑해","愛してる",
+  "我爱你","أحبك","मैं तुमसे प्यार करता हूँ","Seni seviyorum","Ik hou van jou","Jag älskar dig","Jeg elsker deg","Jeg elsker dig","Rakastan sinua","Kocham Cię",
+  "Miluji tě","Ľúbim ťa","Szeretlek","Te iubesc","Обичам те","Σ'αγαπώ","אני אוהב אותך","دوستت دارم","Main tumse pyaar karta hoon","আমি তোমায় ভালোবাসি",
+  "நான் உன்னை காதலிக்கிறேன்","నేను నిన్ను ప్రేమిస్తున్నాను","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","मी तुझ्यावर प्रेम करतो","હું તને પ્રેમ કરું છું","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ","Aku cinta kamu","Saya cintakan awak","Mahal kita",
+  "ฉันรักคุณ","Anh yêu em","ខ្ញុំស្រឡាញ់អ្នក","ຂ້ອຍຮັກເຈົ້າ","မင်းကိုချစ်တယ်","მე შენ მიყვარხარ","Ես քեզ սիրում եմ","Mən səni sevirəm","Мен сені жақсы көремін","Men seni sevaman",
+  "Мен сени сүйөм","Ман туро дӯст медорам","Men seni söýýärin","Я тебе кохаю","Я цябе кахаю","Ma armastan sind","Es tevi mīlu","Aš tave myliu","Ljubim te","Volim te",
+  "Të dua","Ég elska þig","Tá grá agam duit","Rwy'n dy garu di","Tha gaol agam ort","Ek het jou lief","Ngiyakuthanda","Ndiyakuthanda","Ke a go rata","Ndinokuda",
+  "Nakupenda","Ndagukunda","Ndakukunda","Nkwagala","Mo nifẹ rẹ","A hụrụ m gị n'anya","Ina son ka","waan ku jeclahay","Tiako ianao","Ngiyakutsandza",
+  "Kea u rata","Ke a go rata","Ndi a ni funa","Ndza ku rhandza","Aroha ahau ki a koe","Aloha wau iā ʻoe","Ou te alofa ia te oe","ʻOku ou ʻofa atu","Au domoni iko","Mina rakastan sind",
+  "Mi amas vin","Amo te","Te quiero","T'estimo","Maite zaitut","Quérote","Inħobbok","Ech hunn dech gär","Ik hâld fan dy","Ik bin fereale op dy",
+  "Eg elski teg","Mwen renmen ou","Mi stimabo","Mi ta stimabo","Me ama","Aš tave myliu","Mo ni ife re","Nalingi yo","Mina ngiyakuthanda","Kuyayki",
+  "Rohayhu","Che rohayhu","Ndapora","Mborayhu","T'estim","Ti tengu caru","T'amu","Ti vogliu bene","Je t'aime ben","T'aimi",
+  "I love ye","A'm in love wi ye","Is breá liom tú","Graim thú","Caru ti","Me t'amo","Amo-te","Te iubesc mult","Obožavam te","Sakupenda",
+  "Ndikukonda","Ndimakukonda","Kea ho rata","Ke a u rata","Ina sonki","Mo fe ran re","Na gode","S'agapo","Ya lyublyu tebya","Saranghaeyo",
+  "Aishiteru","Wo ai ni","Bi chamd hairtai"
+];
+
+const canvas = document.getElementById('roseCanvas');
+const ctx = canvas.getContext('2d');
+const slider = document.getElementById('zoomSlider');
+const zoomVal = document.getElementById('zoomVal');
+const statusText = document.getElementById('statusText');
+
+let width, height;
+let scale = 1;
+let targetScale = 1;
+let offsetX = 0, offsetY = 0;
+let isDragging = false, startX = 0, startY = 0;
+let userInteracted = false;
+
+function resize() {
+  width = canvas.width = window.innerWidth * window.devicePixelRatio;
+  height = canvas.height = window.innerHeight * window.devicePixelRatio;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const items = [];
+const totalItems = 420;
+
+for (let i = 0; i < totalItems; i++) {
+  const phrase = phrases[i % phrases.length];
+  if (i < 340) {
+    const t = (i / 340) * Math.PI * 14;
+    const rFactor = Math.pow(i / 340, 0.65);
+    const petalWave = 1 + 0.28 * Math.sin(5 * t + rFactor * 4);
+    const radius = rFactor * 165 * petalWave;
+    const x = Math.cos(t) * radius;
+    const y = Math.sin(t) * radius - 45;
+    const hue = 340 + (rFactor * 18);
+    const light = 42 + (1 - rFactor) * 28;
+    items.push({
+      text: phrase,
+      x, y,
+      angle: t + Math.PI / 2,
+      color: `hsl(${hue}, 90%, ${light}%)`,
+      baseSize: 6.5 + rFactor * 3
+    });
+  } else {
+    const sIdx = i - 340;
+    if (sIdx < 50) {
+      const sy = 115 + (sIdx / 50) * 190;
+      const sx = Math.sin(sIdx * 0.15) * 10;
+      items.push({
+        text: phrase,
+        x: sx, y: sy,
+        angle: 0,
+        color: '#38b000',
+        baseSize: 6.5
+      });
+    } else {
+      const lIdx = sIdx - 50;
+      const side = lIdx % 2 === 0 ? 1 : -1;
+      const step = Math.floor(lIdx / 2) / 15;
+      const lx = side * (15 + step * 75);
+      const ly = 185 + (side === 1 ? 0 : 35) - Math.sin(step * Math.PI) * 25;
+      items.push({
+        text: phrase,
+        x: lx, y: ly,
+        angle: side * -0.45,
+        color: '#70e000',
+        baseSize: 6.5
+      });
+    }
+  }
+}
+
+setTimeout(() => {
+  if (!userInteracted) {
+    targetScale = 7.0;
+    statusText.textContent = "✨ Сарнай 7x томорлоо — Хуруугаар эсвэл хулганаар гүйлгэж уншина уу";
+  }
+}, 3500);
+
+function setZoom(newScale) {
+  userInteracted = true;
+  targetScale = Math.min(10, Math.max(0.6, newScale));
+}
+
+document.getElementById('zoomIn').onclick = () => setZoom(targetScale + 1.0);
+document.getElementById('zoomOut').onclick = () => setZoom(targetScale - 1.0);
+document.getElementById('resetBtn').onclick = () => {
+  userInteracted = true;
+  targetScale = 1.0;
+  offsetX = 0;
+  offsetY = 0;
+  statusText.textContent = "🌹 Сарнай анхны хэмжээнд орлоо";
+};
+slider.oninput = (e) => setZoom(parseFloat(e.target.value));
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  setZoom(targetScale - e.deltaY * 0.003);
+}, { passive: false });
+
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  startX = e.clientX - offsetX;
+  startY = e.clientY - offsetY;
+});
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  offsetX = e.clientX - startX;
+  offsetY = e.clientY - startY;
+});
+window.addEventListener('mouseup', () => isDragging = false);
+
+let initialPinchDist = null;
+let initialPinchScale = 1;
+
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    startX = e.touches[0].clientX - offsetX;
+    startY = e.touches[0].clientY - offsetY;
+  } else if (e.touches.length === 2) {
+    isDragging = false;
+    initialPinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    initialPinchScale = targetScale;
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isDragging) {
+    offsetX = e.touches[0].clientX - startX;
+    offsetY = e.touches[0].clientY - startY;
+  } else if (e.touches.length === 2 && initialPinchDist) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    setZoom(initialPinchScale * (dist / initialPinchDist));
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => {
+  isDragging = false;
+  initialPinchDist = null;
+});
+
+function animate() {
+  scale += (targetScale - scale) * 0.045;
+  slider.value = scale.toFixed(1);
+  zoomVal.textContent = scale.toFixed(1) + 'x';
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.save();
+
+  const dpr = window.devicePixelRatio || 1;
+  ctx.translate(width / 2 + offsetX * dpr, height / 2 + offsetY * dpr);
+  ctx.scale(scale * dpr, scale * dpr);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.angle);
+    ctx.fillStyle = it.color;
+ctx.font = 600 ${it.baseSize}px sans-serif;
+ctx.fillText(it.text, 0, 0);
+ctx.restore();
+}
+ctx.restore();
+requestAnimationFrame(animate);
+}
+animate();
