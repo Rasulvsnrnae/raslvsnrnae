@@ -12,7 +12,7 @@
     }
 
     body {
-      background: radial-gradient(circle at center, #2a060d 0%, #0d0204 100%);
+      background: radial-gradient(circle at center, #26050b 0%, #080102 100%);
       color: #fff;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       min-height: 100vh;
@@ -25,7 +25,7 @@
 
     .header {
       position: absolute;
-      top: 20px;
+      top: 18px;
       text-align: center;
       z-index: 1000;
       pointer-events: none;
@@ -33,14 +33,14 @@
     }
 
     .header h1 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       color: #ffb3c1;
-      text-shadow: 0 2px 10px rgba(255, 77, 109, 0.6);
+      text-shadow: 0 2px 12px rgba(255, 77, 109, 0.7);
       letter-spacing: 1px;
     }
 
     .header p {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: #ffccd5;
       opacity: 0.85;
       margin-top: 4px;
@@ -53,7 +53,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1200px;
+      perspective: 1100px;
     }
 
     .rose-container {
@@ -64,28 +64,34 @@
       align-items: center;
       justify-content: center;
       transform-style: preserve-3d;
-      transition: transform 0.2s ease-out;
     }
 
-    /* Дэлбээний загвар */
+    /* Дэлбээ тус бүр тод ялгарч харагдах загвар */
     .petal {
       position: absolute;
       bottom: 50%;
       left: 50%;
       transform-origin: bottom center;
-      border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
-      background: linear-gradient(180deg, #e01e37 0%, #a11023 55%, #4a040e 100%);
-      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.6), inset 0 2px 8px rgba(255, 143, 163, 0.35);
-      border: 1px solid rgba(255, 117, 143, 0.25);
+      /* Дээд тал нь өргөн дугуй, доод уг руугаа нарийссан жинхэнэ дэлбээний хэлбэр */
+      border-radius: 50% 50% 42% 42% / 40% 40% 60% 60%;
+      /* Дэлбээ хоорондын гүн сүүдэр ба ирмэгийн гэрэл */
+      box-shadow: 
+        0 -8px 20px rgba(0, 0, 0, 0.85),
+        0 4px 12px rgba(0, 0, 0, 0.9),
+        inset 0 3px 6px rgba(255, 180, 195, 0.55),
+        inset 0 -15px 25px rgba(20, 0, 4, 0.95);
+      border-top: 1.5px solid rgba(255, 179, 193, 0.65);
+      border-left: 1px solid rgba(255, 117, 143, 0.25);
+      border-right: 1px solid rgba(255, 117, 143, 0.25);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: 14px;
+      padding-top: 12px;
       text-align: center;
       cursor: pointer;
       opacity: 0;
-      transition: opacity 0.6s ease, filter 0.3s ease, box-shadow 0.3s ease;
+      transition: opacity 0.5s ease, filter 0.25s ease, box-shadow 0.25s ease;
       user-select: none;
     }
 
@@ -94,58 +100,59 @@
     }
 
     .petal:hover {
-      filter: brightness(1.3);
-      box-shadow: 0 0 25px rgba(255, 77, 109, 0.9);
+      filter: brightness(1.35);
+      box-shadow: 0 0 28px rgba(255, 77, 109, 0.95), inset 0 3px 8px rgba(255, 255, 255, 0.8);
       z-index: 999 !important;
     }
 
     .petal .phrase {
       font-weight: 700;
-      color: #fff0f3;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-      line-height: 1.1;
-      padding: 0 6px;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, 0.9);
+      line-height: 1.15;
+      padding: 0 8px;
+      max-width: 95%;
+      word-wrap: break-word;
     }
 
     .petal .lang {
-      font-size: 0.65rem;
-      color: #ffb3c1;
-      margin-top: 2px;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      color: #ffccd5;
+      margin-top: 3px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 1);
+      opacity: 0.9;
     }
 
     /* Дэлбээн дээр дарахад гарч ирэх томруулсан цонх */
     .info-card {
       position: fixed;
-      bottom: 85px;
-      background: rgba(35, 5, 12, 0.92);
-      border: 1px solid #ff4d6d;
+      bottom: 80px;
+      background: rgba(28, 4, 10, 0.94);
+      border: 1.5px solid #ff4d6d;
       border-radius: 16px;
-      padding: 14px 28px;
+      padding: 12px 26px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
       z-index: 1001;
       backdrop-filter: blur(8px);
-      transition: all 0.3s ease;
-      min-width: 260px;
+      min-width: 270px;
     }
 
     .info-card .number {
       font-size: 0.75rem;
       color: #ff758f;
-      text-transform: uppercase;
       letter-spacing: 1px;
+      font-weight: 600;
     }
 
     .info-card .big-phrase {
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       font-weight: bold;
       color: #fff;
       margin: 4px 0;
     }
 
     .info-card .big-lang {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: #ffb3c1;
     }
 
@@ -167,7 +174,7 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(201, 24, 74, 0.4);
+      box-shadow: 0 4px 15px rgba(201, 24, 74, 0.45);
       transition: background 0.2s, transform 0.1s;
     }
 
@@ -179,16 +186,15 @@
       transform: scale(0.96);
     }
 
-    /* Гар утасны дэлгэцэнд тааруулах */
     @media (max-width: 600px) {
       .rose-container {
-        transform: scale(0.65);
+        transform: scale(0.62);
       }
       .header h1 {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
       }
       .info-card .big-phrase {
-        font-size: 1.3rem;
+        font-size: 1.25rem;
       }
     }
   </style>
@@ -197,7 +203,7 @@
 
   <div class="header">
     <h1>143 Дэлбээтэй Сарнай 🌹</h1>
-    <p>Дэлбээ бүр дээр дарж эсвэл хулганаараа эргүүлж харна уу</p>
+    <p>Дэлбээ бүр дээр дарж дэлхийн 143 хэлээр уншина уу</p>
   </div>
 
   <div class="scene" id="scene">
@@ -216,20 +222,20 @@
   </div>
 
   <script>
-    // Дэлхийн 143 хэлээр "Би чамд хайртай" гэсэн үгс
+    // Дэлхийн 143 өөр хэл (Монгол хэл зөвхөн #1 дэлбээн дээр 1 удаа орсон)
     const languages = [
       { lang: "Монгол", phrase: "Би чамд хайртай" },
       { lang: "Англи", phrase: "I love you" },
-      { lang: "Солонгос", phrase: "사랑해 (Saranghae)" },
-      { lang: "Япон", phrase: "愛してる (Aishiteru)" },
-      { lang: "Хятад", phrase: "我爱你 (Wǒ ài nǐ)" },
+      { lang: "Солонгос", phrase: "사랑해" },
+      { lang: "Япон", phrase: "愛してる" },
+      { lang: "Хятад", phrase: "我爱你" },
       { lang: "Франц", phrase: "Je t'aime" },
       { lang: "Испани", phrase: "Te amo" },
       { lang: "Итали", phrase: "Ti amo" },
       { lang: "Герман", phrase: "Ich liebe dich" },
       { lang: "Орос", phrase: "Я тебя люблю" },
       { lang: "Португал", phrase: "Eu te amo" },
-      { lang: "Араб", phrase: "أحبك (Uhibbuka)" },
+      { lang: "Араб", phrase: "أحبك" },
       { lang: "Хинди", phrase: "मैं तुमसे प्यार करता हूँ" },
       { lang: "Турк", phrase: "Seni seviyorum" },
       { lang: "Вьетнам", phrase: "Anh yêu em" },
@@ -237,7 +243,7 @@
       { lang: "Индонез", phrase: "Aku cinta kamu" },
       { lang: "Малай", phrase: "Saya cintakan awak" },
       { lang: "Филиппин", phrase: "Mahal kita" },
-      { lang: "Грек", phrase: "Σ' αγαπώ (S'agapo)" },
+      { lang: "Грек", phrase: "Σ' αγαπώ" },
       { lang: "Нидерланд", phrase: "Ik hou van jou" },
       { lang: "Швед", phrase: "Jag älskar dig" },
       { lang: "Норвеги", phrase: "Jeg elsker deg" },
@@ -288,7 +294,7 @@
       { lang: "Тажик", phrase: "Ман туро дӯст медорам" },
       { lang: "Туркмен", phrase: "Men seni söýýärin" },
       { lang: "Азербайжан", phrase: "Mən səni sevirəm" },
-      { lang: "Гүрж", phrase: "მიყვარხარ (Mikvarkhar)" },
+      { lang: "Гүрж", phrase: "მიყვარხარ" },
       { lang: "Армен", phrase: "Ես քեզ սիրում եմ" },
       { lang: "Суахили", phrase: "Nakupenda" },
       { lang: "Зулу", phrase: "Ngiyakuthanda" },
@@ -306,12 +312,12 @@
       { lang: "Таити", phrase: "Ua here vau ia oe" },
       { lang: "Фижи", phrase: "Au domoni iko" },
       { lang: "Тонга", phrase: "Ofa atu" },
-      { lang: "Латин", phrase: "Te amo" },
-      { lang: "Эсперанто", phrase: "Mi amas vin" },
-      { lang: "Кечуа", phrase: "Kuyayki" },
-      { lang: "Гуарани", phrase: "Rohayhu" },
-      { lang: "Навахо", phrase: "Ayóóʼánííníshʼní" },
 Use code with caution.
+{ lang: "Латин", phrase: "Te amo" },
+{ lang: "Эсперанто", phrase: "Mi amas vin" },
+{ lang: "Кечуа", phrase: "Kuyayki" },
+{ lang: "Гуарани", phrase: "Rohayhu" },
+{ lang: "Навахо", phrase: "Ayóóʼánííníshʼní" },
 { lang: "Чероки", phrase: "ᎬᎨᏳᎢ" },
 { lang: "Инуктитут", phrase: "ᓇᒡᓕᒋᕙᒋᑦ" },
 { lang: "Гренланд", phrase: "Asavakkit" },
@@ -328,7 +334,7 @@ Use code with caution.
 { lang: "Татар", phrase: "Мин сине яратам" },
 { lang: "Башкир", phrase: "Мин һине яратам" },
 { lang: "Чуваш", phrase: "Эпĕ сана юрататăп" },
-{ lang: "Якут (Саха)", phrase: "Мин эйигин таптыыбын" },
+{ lang: "Якут", phrase: "Мин эйигин таптыыбын" },
 { lang: "Буриад", phrase: "Би шамда дуратайб" },
 { lang: "Халимаг", phrase: "Би чамд дуртав" },
 { lang: "Тува", phrase: "Мен сеңээ ынак мен" },
@@ -368,48 +374,46 @@ const cardIndex = document.getElementById('cardIndex');
 const cardPhrase = document.getElementById('cardPhrase');
 const cardLang = document.getElementById('cardLang');
 const totalPetals = 143;
-const goldenAngle = 137.508; // Алтан харьцааны өнцөг (Сарнайн дэлбээний байгалийн дараалал)
+const goldenAngle = 137.508; // Алтан харьцааны өнцөг
 let petals = [];
 let isSpinning = true;
 let rotationAngle = 0;
-// 143 дэлбээг төвөөс гадагш дарааллаар үүсгэх
 function createRose() {
 rose.innerHTML = '';
 petals = [];
 for (let i = 0; i < totalPetals; i++) {
 const petal = document.createElement('div');
 petal.className = 'petal';
-const data = languages[i % languages.length];
+// Дэлбээ бүр өөр өөр хэл авна
+const data = languages[i];
 const angle = i * goldenAngle;
-const progress = i / totalPetals; // 0 (төв) -> 1 (гадаад ирмэг)
-// Төвөөс гадагшлах тусам дэлбээний хэмжээ томрох
-const width = 48 + progress * 125;
-const height = 65 + progress * 165;
-const radius = 8 + progress * 110;
-const tilt = 15 + progress * 68; // Дэлгэрэх налуу өнцөг
+const progress = i / totalPetals;
+// Дэлбээний хэмжээ ба хоорондын зайг илүү ялгаатай болгов
+const width = 44 + progress * 105;
+const height = 62 + progress * 145;
+const radius = 12 + progress * 130;
+const tilt = 18 + progress * 64;
 petal.style.width = ${width}px;
 petal.style.height = ${height}px;
 petal.style.marginLeft = ${-width / 2}px;
 petal.style.zIndex = totalPetals - i;
-// Төв хэсгийн дэлбээ илүү бараан улаан, гадна тал нь тод улаан
-const lightness = 22 + progress * 25;
-petal.style.background = linear-gradient(180deg, hsl(350, 85%, ${lightness + 12}%) 0%, hsl(348, 88%, ${lightness}%) 60%, #2b0208 100%);
-// 3D байрлал
+// Дэлбээ бүрийн өнгийг сөөлжүүлж илүү тод ялгаруулах
+const shadeOffset = (i % 3) * 4;
+const lightness = 24 + progress * 22 + shadeOffset;
+petal.style.background = linear-gradient(180deg, hsl(351, 88%, ${lightness + 14}%) 0%, hsl(348, 90%, ${lightness}%) 50%, #1a0104 100%);
 const baseTransform = rotateZ(${angle}deg) translateY(-${radius}px) rotateX(${tilt}deg);
 petal.dataset.transform = baseTransform;
 petal.style.transform = rotateZ(${angle}deg) translateY(0px) rotateX(0deg) scale(0.2);
-// Дэлбээн дээрх бичиг
 const phraseEl = document.createElement('div');
 phraseEl.className = 'phrase';
 phraseEl.textContent = data.phrase;
-phraseEl.style.fontSize = ${Math.max(8, 9 + progress * 7)}px;
+phraseEl.style.fontSize = ${Math.max(8, 8.5 + progress * 6.5)}px;
 const langEl = document.createElement('div');
 langEl.className = 'lang';
-langEl.textContent = ${i + 1}. ${data.lang};
-langEl.style.fontSize = ${Math.max(6, 7 + progress * 4)}px;
+langEl.textContent = #${i + 1} ${data.lang};
+langEl.style.fontSize = ${Math.max(6, 6.5 + progress * 3.5)}px;
 petal.appendChild(phraseEl);
 petal.appendChild(langEl);
-// Дэлбээн дээр дарах эсвэл хулгана хүргэхэд мэдээлэл харуулах
 const showInfo = () => {
 cardIndex.textContent = Дэлбээ #${i + 1} / 143;
 cardPhrase.textContent = data.phrase;
@@ -421,7 +425,6 @@ rose.appendChild(petal);
 petals.push(petal);
 }
 }
-// Дэлбээнүүдийг #1-ээс #143 хүртэл дарааллаар дэлгэрүүлэх
 function bloomRose() {
 petals.forEach((p, idx) => {
 p.classList.remove('visible');
@@ -431,18 +434,17 @@ p.style.transform = rotateZ(${idx * goldenAngle}deg) translateY(0px) rotateX(0de
 setTimeout(() => {
 petals.forEach((petal, i) => {
 setTimeout(() => {
-petal.style.transition = 'transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease';
+petal.style.transition = 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease';
 petal.classList.add('visible');
 petal.style.transform = petal.dataset.transform;
-}, i * 28); // Дэлбээ бүр 28мс-ийн зайтай дараалж дэлгэрнэ
+}, i * 25);
 });
 }, 50);
 }
-// Зөөлөн эргэлт
 function animate() {
 if (isSpinning) {
-rotationAngle += 0.25;
-rose.style.transform = rotateX(25deg) rotateZ(${rotationAngle}deg);
+rotationAngle += 0.22;
+rose.style.transform = rotateX(26deg) rotateZ(${rotationAngle}deg);
 }
 requestAnimationFrame(animate);
 }
@@ -453,4 +455,6 @@ document.getElementById('spinBtn').textContent = isSpinning ? 'Эргэлтий�
 createRose();
 bloomRose();
 animate();
+
+
 
